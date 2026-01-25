@@ -8,7 +8,7 @@ from app.models.ledger import LedgerAction
 class LedgerEntryCreate(BaseModel):
     document_id: int
     action: LedgerAction
-    metadata: Optional[Dict[str, Any]] = None
+    meta_data: Optional[Dict[str, Any]] = None
 
 
 # Response schemas
@@ -17,7 +17,7 @@ class LedgerEntryResponse(BaseModel):
     document_id: int
     action: LedgerAction
     actor_id: Optional[int]
-    metadata: Optional[Dict[str, Any]]
+    meta_data: Optional[Dict[str, Any]]
     created_at: datetime
     
     class Config:

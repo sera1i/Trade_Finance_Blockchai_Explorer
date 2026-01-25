@@ -22,7 +22,7 @@ def create_ledger_entry(
         entry_data.document_id,
         entry_data.action,
         current_user.id,
-        entry_data.metadata
+        entry_data.meta_data
     )
 
 

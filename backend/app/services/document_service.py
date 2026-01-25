@@ -72,7 +72,7 @@ class DocumentService:
             document_id=new_document.id,
             action=LedgerAction.ISSUED,
             actor_id=current_user.id,
-            metadata={"filename": file.filename}
+            meta_data={"filename": file.filename}
         )
         
         db.add(ledger_entry)
@@ -157,7 +157,7 @@ class DocumentService:
             document_id=document.id,
             action=LedgerAction.VERIFIED,
             actor_id=current_user.id,
-            metadata={
+            meta_data={
                 "stored_hash": document.hash,
                 "current_hash": current_hash,
                 "is_valid": is_valid

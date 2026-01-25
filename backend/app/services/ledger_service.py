@@ -11,14 +11,14 @@ class LedgerService:
         document_id: int,
         action: LedgerAction,
         actor_id: int,
-        metadata: dict = None
+        meta_data: dict = None
     ) -> LedgerEntry:
         """Create a new ledger entry"""
         ledger_entry = LedgerEntry(
             document_id=document_id,
             action=action,
             actor_id=actor_id,
-            metadata=metadata
+            meta_data=meta_data
         )
         
         db.add(ledger_entry)
