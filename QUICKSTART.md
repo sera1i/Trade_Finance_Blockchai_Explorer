@@ -19,7 +19,21 @@ Wait for all services to start (1-2 minutes). You'll see:
 - **Backend API Docs**: http://localhost:8000/docs
 - **MinIO Console**: http://localhost:9001
 
+### 🔑 Test Credentials
+The following test accounts have been pre-created:
+
+| Role | Email | Password | Organization |
+|------|-------|----------|--------------|
+| **Bank** | test@example.com | password123 | Test Org |
+| **Corporate** | corporate@example.com | password123 | ACME Corp |
+| **Auditor** | auditor@example.com | password123 | Audit Firm |
+| **Admin** | admin@example.com | password123 | Trade Finance Admin |
+
+Or register new users with any of the roles above.
+
+
 ### Step 3: Test the Application
+
 
 1. **Register a User**
    - Go to http://localhost

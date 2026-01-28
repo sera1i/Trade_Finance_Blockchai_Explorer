@@ -1,5 +1,3 @@
-
-
 services:
   # PostgreSQL Database
   postgres:
@@ -16,7 +14,7 @@ services:
     networks:
       - trade_finance_network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -37,7 +35,7 @@ services:
     networks:
       - trade_finance_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
       interval: 30s
       timeout: 20s
       retries: 3
@@ -49,13 +47,7 @@ services:
     depends_on:
       - minio
     entrypoint: >
-      /bin/sh -c "
-      sleep 10;
-      /usr/bin/mc alias set myminio http://minio:9000 minioadmin minioadmin;
-      /usr/bin/mc mb myminio/trade-finance-documents || true;
-      /usr/bin/mc anonymous set download myminio/trade-finance-documents;
-      exit 0;
-      "
+      /bin/sh -c " sleep 10; /usr/bin/mc alias set myminio http://minio:9000 minioadmin minioadmin; /usr/bin/mc mb myminio/trade-finance-documents || true; /usr/bin/mc anonymous set download myminio/trade-finance-documents; exit 0; "
     networks:
       - trade_finance_network
 
@@ -80,7 +72,7 @@ services:
       AWS_REGION: us-east-1
       S3_BUCKET_NAME: trade-finance-documents
       S3_ENDPOINT_URL: http://minio:9000
-      CORS_ORIGINS: http://localhost:3000,http://localhost:5173,http://localhost:80
+      CORS_ORIGINS: '["http://localhost:3000","http://localhost:5173","http://localhost:80","http://localhost"]'
       DEBUG: "True"
     ports:
       - "8000:8000"
