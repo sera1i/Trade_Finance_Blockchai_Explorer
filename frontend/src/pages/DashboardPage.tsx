@@ -36,13 +36,15 @@ export default function DashboardPage() {
                         <p className="text-gray-600">View and manage trade finance documents</p>
                     </Link>
 
-                    <Link
-                        to="/upload"
-                        className="bg-white shadow rounded-lg p-6 hover:shadow-lg transition-shadow"
-                    >
-                        <h3 className="text-lg font-semibold mb-2">⬆️ Upload Document</h3>
-                        <p className="text-gray-600">Upload a new trade finance document</p>
-                    </Link>
+                    {user?.role !== 'auditor' && (
+                        <Link
+                            to="/upload"
+                            className="bg-white shadow rounded-lg p-6 hover:shadow-lg transition-shadow"
+                        >
+                            <h3 className="text-lg font-semibold mb-2">⬆️ Upload Document</h3>
+                            <p className="text-gray-600">Upload a new trade finance document</p>
+                        </Link>
+                    )}
                 </div>
             </div>
         </div>

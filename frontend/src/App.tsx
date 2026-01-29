@@ -28,7 +28,9 @@ function Navbar() {
                     <div className="flex items-center gap-6">
                         <a href="/dashboard" className="text-gray-700 hover:text-blue-600">Dashboard</a>
                         <a href="/documents" className="text-gray-700 hover:text-blue-600">Documents</a>
-                        <a href="/upload" className="text-gray-700 hover:text-blue-600">Upload</a>
+                        {user.role !== 'auditor' && (
+                            <a href="/upload" className="text-gray-700 hover:text-blue-600">Upload</a>
+                        )}
                         <div className="flex items-center gap-4 ml-4 pl-4 border-l">
                             <span className="text-sm text-gray-600">{user.name}</span>
                             <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full capitalize">{user.role}</span>
