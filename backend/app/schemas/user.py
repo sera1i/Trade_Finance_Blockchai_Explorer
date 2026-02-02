@@ -9,6 +9,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8)
     org_name: str = Field(..., min_length=1, max_length=255)
+    # role field removed from input to block tampering
 
 
 class UserLogin(BaseModel):

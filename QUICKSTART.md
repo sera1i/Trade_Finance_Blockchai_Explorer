@@ -4,7 +4,7 @@
 
 ### Step 1: Start the Application
 ```bash
-cd c:\Users\bapon\OneDrive\Desktop\serali\project
+
 docker-compose up --build
 ```
 
@@ -17,7 +17,7 @@ Wait for all services to start (1-2 minutes). You'll see:
 ### Step 2: Access the Application
 - **Frontend**: http://localhost
 - **Backend API Docs**: http://localhost:8000/docs
-- **MinIO Console**: http://localhost:9001
+- **MinIO Console**: http://localhost:9401
 
 ### 🔑 Test Credentials
 The following test accounts have been pre-created:
@@ -175,7 +175,7 @@ docker-compose logs backend
 
 4. **File Storage**
    - Upload documents
-   - Access MinIO console: http://localhost:9001
+   - Access MinIO console: http://localhost:9401
    - Login: minioadmin / minioadmin
    - Browse "trade-finance-documents" bucket
    - See uploaded files

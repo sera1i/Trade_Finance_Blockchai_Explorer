@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../services/authService';
-import { UserRole } from '../types/auth.types';
+
 
 export default function RegisterPage() {
     const [formData, setFormData] = useState({
@@ -9,7 +9,6 @@ export default function RegisterPage() {
         email: '',
         password: '',
         confirmPassword: '',
-        role: 'corporate' as UserRole,
         org_name: '',
     });
     const [error, setError] = useState('');
@@ -32,7 +31,6 @@ export default function RegisterPage() {
                 name: formData.name,
                 email: formData.email,
                 password: formData.password,
-                role: formData.role,
                 org_name: formData.org_name,
             });
             navigate('/login');
@@ -43,12 +41,7 @@ export default function RegisterPage() {
         }
     };
 
-    const roles = [
-        { value: 'bank', label: 'Bank', icon: '🏦', description: 'Financial institution' },
-        { value: 'corporate', label: 'Corporate', icon: '🏢', description: 'Business entity' },
-        { value: 'auditor', label: 'Auditor', icon: '🔍', description: 'Compliance reviewer' },
-        { value: 'admin', label: 'Admin', icon: '⚙️', description: 'System administrator' },
-    ];
+
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center py-12 relative overflow-hidden">
@@ -124,30 +117,7 @@ export default function RegisterPage() {
                             />
                         </div>
 
-                        <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">Role</label>
-                            <div className="grid grid-cols-2 gap-3">
-                                {roles.map((role) => (
-                                    <button
-                                        key={role.value}
-                                        type="button"
-                                        onClick={() => setFormData({ ...formData, role: role.value as UserRole })}
-                                        className={`p-3 rounded-xl border text-left transition-all duration-200 ${formData.role === role.value
-                                                ? 'bg-cyan-500/20 border-cyan-500 text-white'
-                                                : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-slate-600'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xl">{role.icon}</span>
-                                            <div>
-                                                <div className="font-medium text-sm">{role.label}</div>
-                                                <div className="text-xs opacity-70">{role.description}</div>
-                                            </div>
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+
 
                         <div>
                             <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>

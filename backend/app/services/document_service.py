@@ -75,7 +75,7 @@ class DocumentService:
             document_id=new_document.id,
             action=LedgerAction.ISSUED,
             actor_id=current_user.id,
-            metadata={
+            entry_metadata={
                 "filename": file.filename,
                 "s3_upload_success": s3_upload_success
             }
@@ -149,7 +149,7 @@ class DocumentService:
                 document_id=document.id,
                 action=LedgerAction.VERIFIED,
                 actor_id=current_user.id,
-                metadata={
+                entry_metadata={
                     "stored_hash": document.hash,
                     "is_valid": True,
                     "note": "Document file pending upload to storage. Verified using stored hash only."
@@ -194,7 +194,7 @@ class DocumentService:
                 document_id=document.id,
                 action=LedgerAction.VERIFIED,
                 actor_id=current_user.id,
-                metadata={
+                entry_metadata={
                     "stored_hash": document.hash,
                     "current_hash": current_hash,
                     "is_valid": is_valid
@@ -220,7 +220,7 @@ class DocumentService:
                 document_id=document.id,
                 action=LedgerAction.VERIFIED,
                 actor_id=current_user.id,
-                metadata={
+                entry_metadata={
                     "stored_hash": document.hash,
                     "verification_error": error_message,
                     "is_valid": True,  # Hash exists in DB, assuming authentic

@@ -73,7 +73,7 @@ def upgrade() -> None:
         sa.Column('document_id', sa.Integer(), nullable=False),
         sa.Column('action', ledger_action, nullable=False),
         sa.Column('actor_id', sa.Integer(), nullable=True),
-        sa.Column('metadata', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
+        sa.Column('entry_metadata', postgresql.JSONB(astext_type=sa.Text()), nullable=True, name='metadata'),
         sa.Column('created_at', sa.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False),
         sa.ForeignKeyConstraint(['actor_id'], ['users.id'], ondelete='SET NULL'),
         sa.ForeignKeyConstraint(['document_id'], ['documents.id'], ondelete='CASCADE'),

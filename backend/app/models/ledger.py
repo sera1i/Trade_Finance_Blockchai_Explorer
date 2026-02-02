@@ -22,7 +22,7 @@ class LedgerEntry(Base):
     document_id = Column(Integer, ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
     action = Column(Enum(LedgerAction), nullable=False)
     actor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    metadata = Column(JSONB, nullable=True)
+    entry_metadata = Column("metadata", JSONB, nullable=True)
     created_at = Column(TIMESTAMP, server_default=func.now(), nullable=False)
     
     # Relationships
