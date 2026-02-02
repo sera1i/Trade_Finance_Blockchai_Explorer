@@ -23,7 +23,7 @@ class AuthService:
             name=user_data.name,
             email=user_data.email,
             password=hashed_password,
-            role=user_data.role,
+            role=UserRole.CORPORATE,  # Force default role
             org_name=user_data.org_name
         )
         
