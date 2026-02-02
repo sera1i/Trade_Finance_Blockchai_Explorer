@@ -6,6 +6,7 @@ import enum
 
 
 class LedgerAction(str, enum.Enum):
+    # Document actions
     ISSUED = "ISSUED"
     AMENDED = "AMENDED"
     SHIPPED = "SHIPPED"
@@ -13,6 +14,11 @@ class LedgerAction(str, enum.Enum):
     PAID = "PAID"
     CANCELLED = "CANCELLED"
     VERIFIED = "VERIFIED"
+    # Trade actions (Week 5)
+    TRADE_CREATED = "TRADE_CREATED"
+    TRADE_STATUS_UPDATED = "TRADE_STATUS_UPDATED"
+    DOCUMENT_LINKED_TO_TRADE = "DOCUMENT_LINKED_TO_TRADE"
+    TRADE_DISPUTED = "TRADE_DISPUTED"
 
 
 class LedgerEntry(Base):

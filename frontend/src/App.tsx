@@ -8,6 +8,9 @@ import DashboardPage from './pages/DashboardPage';
 import DocumentsListPage from './pages/DocumentsListPage';
 import UploadDocumentPage from './pages/UploadDocumentPage';
 import DocumentDetailsPage from './pages/DocumentDetailsPage';
+import TradesListPage from './pages/TradesListPage';
+import CreateTradePage from './pages/CreateTradePage';
+import TradeDetailsPage from './pages/TradeDetailsPage';
 
 function Navbar() {
     const { user, logout } = useAuth();
@@ -42,8 +45,8 @@ function Navbar() {
                         <a
                             href="/dashboard"
                             className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/dashboard'
-                                    ? 'text-cyan-400 bg-cyan-500/10'
-                                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                                ? 'text-cyan-400 bg-cyan-500/10'
+                                : 'text-slate-300 hover:text-white hover:bg-slate-800'
                                 }`}
                         >
                             Dashboard
@@ -51,18 +54,27 @@ function Navbar() {
                         <a
                             href="/documents"
                             className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/documents' || location.pathname.startsWith('/documents/')
-                                    ? 'text-cyan-400 bg-cyan-500/10'
-                                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                                ? 'text-cyan-400 bg-cyan-500/10'
+                                : 'text-slate-300 hover:text-white hover:bg-slate-800'
                                 }`}
                         >
                             Documents
+                        </a>
+                        <a
+                            href="/trades"
+                            className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/trades' || location.pathname.startsWith('/trades/')
+                                ? 'text-cyan-400 bg-cyan-500/10'
+                                : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                                }`}
+                        >
+                            Trades
                         </a>
                         {user.role !== 'auditor' && (
                             <a
                                 href="/upload"
                                 className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/upload'
-                                        ? 'text-cyan-400 bg-cyan-500/10'
-                                        : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                                    ? 'text-cyan-400 bg-cyan-500/10'
+                                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
                                     }`}
                             >
                                 Upload
@@ -130,6 +142,34 @@ function AppRoutes() {
                     element={
                         <ProtectedRoute>
                             <DocumentDetailsPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                {/*  Trade routes */}
+                <Route
+                    path="/trades"
+                    element={
+                        <ProtectedRoute>
+                            <TradesListPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/trades/create"
+                    element={
+                        <ProtectedRoute>
+                            <CreateTradePage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/trades/:id"
+                    element={
+                        <ProtectedRoute>
+                            <TradeDetailsPage />
                         </ProtectedRoute>
                     }
                 />
