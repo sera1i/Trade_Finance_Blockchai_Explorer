@@ -65,7 +65,7 @@ export default function TradeDetailsPage() {
     const fetchTradeDetails = async () => {
         try {
             setLoading(true);
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('access_token');
             const response = await axios.get(`http://localhost:8000/api/v1/trades/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -81,7 +81,7 @@ export default function TradeDetailsPage() {
 
     const fetchTradeDocuments = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('access_token');
             const response = await axios.get(`http://localhost:8000/api/v1/trades/${id}/documents`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -96,7 +96,7 @@ export default function TradeDetailsPage() {
 
         try {
             setUpdatingStatus(true);
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('access_token');
             await axios.put(
                 `http://localhost:8000/api/v1/trades/${id}/status`,
                 { status: selectedStatus },

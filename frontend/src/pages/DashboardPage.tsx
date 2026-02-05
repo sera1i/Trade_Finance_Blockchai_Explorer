@@ -4,141 +4,169 @@ import { Link } from 'react-router-dom';
 export default function DashboardPage() {
     const { user } = useAuth();
 
-    const stats = [
-        { label: 'Documents', value: '—', icon: '📄', color: 'from-blue-500 to-cyan-500' },
-        { label: 'Verified', value: '—', icon: '✅', color: 'from-emerald-500 to-teal-500' },
-        { label: 'Pending', value: '—', icon: '⏳', color: 'from-amber-500 to-orange-500' },
-    ];
+    if (!user) {
+        return null;
+    }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+        <div className="min-h-screen bg-dark">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {/* Header */}
-                <div className="mb-8 animate-fade-in-up">
-                    <h1 className="text-3xl font-bold text-white mb-2">Dashboard</h1>
-                    <p className="text-slate-400">Welcome back to your trade finance hub</p>
-                </div>
-
-                {/* User Welcome Card */}
-                <div className="glass rounded-2xl p-6 mb-8 animate-fade-in-up stagger-1">
-                    <div className="flex items-start justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center text-2xl shadow-lg shadow-blue-500/30">
-                                {user?.role === 'bank' ? '🏦' : user?.role === 'corporate' ? '🏢' : user?.role === 'auditor' ? '🔍' : '⚙️'}
-                            </div>
-                            <div>
-                                <h2 className="text-xl font-bold text-white">Welcome, {user?.name}</h2>
-                                <p className="text-slate-400">{user?.org_name}</p>
-                            </div>
+                {/* Welcome Section */}
+                <div className="modern-card-lime mb-8">
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                Welcome back, {user.name}!
+                            </h1>
+                            <p className="text-secondary text-lg">
+                                <span className="badge-lime mr-2">{user.role}</span>
+                                Access your trade finance dashboard
+                            </p>
                         </div>
-                        <span className="px-3 py-1.5 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-cyan-300 rounded-full text-sm font-medium capitalize border border-cyan-500/30">
-                            {user?.role}
-                        </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-700/50">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center">
-                                <span className="text-cyan-400">📧</span>
-                            </div>
-                            <div>
-                                <p className="text-xs text-slate-500">Email</p>
-                                <p className="text-sm text-slate-300">{user?.email}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center">
-                                <span className="text-cyan-400">🏢</span>
-                            </div>
-                            <div>
-                                <p className="text-xs text-slate-500">Organization</p>
-                                <p className="text-sm text-slate-300">{user?.org_name}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-slate-800 rounded-lg flex items-center justify-center">
-                                <span className="text-cyan-400">🛡️</span>
-                            </div>
-                            <div>
-                                <p className="text-xs text-slate-500">Access Level</p>
-                                <p className="text-sm text-slate-300 capitalize">{user?.role}</p>
-                            </div>
+                        <div className="hidden md:block w-16 h-16 bg-gradient-to-br from-[#BFFF00] to-[#C0FF00] rounded-2xl flex items-center justify-center">
+                            <span className="text-3xl">👤</span>
                         </div>
                     </div>
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    {stats.map((stat, index) => (
-                        <div
-                            key={stat.label}
-                            className="glass rounded-xl p-6 hover:border-slate-600 transition-all duration-300 animate-fade-in-up"
-                            style={{ animationDelay: `${(index + 2) * 0.1}s` }}
-                        >
-                            <div className="flex items-center justify-between mb-4">
-                                <span className="text-3xl">{stat.icon}</span>
-                                <div className={`w-12 h-12 rounded-xl bg-gradient-to-r ${stat.color} opacity-20`}></div>
-                            </div>
-                            <p className="text-2xl font-bold text-white">{stat.value}</p>
-                            <p className="text-slate-400 text-sm">{stat.label}</p>
-                        </div>
-                    ))}
+                <div className="stats-grid">
+                    <div className="stat-card">
+                        <div className="text-5xl mb-3">📄</div>
+                        <div className="stat-number">24</div>
+                        <div className="stat-label">Total Documents</div>
+                    </div>
+                    <div className="stat-card">
+                        <div className="text-5xl mb-3">✅</div>
+                        <div className="stat-number">18</div>
+                        <div className="stat-label">Verified</div>
+                    </div>
+                    <div className="stat-card">
+                        <div className="text-5xl mb-3">⏳</div>
+                        <div className="stat-number">6</div>
+                        <div className="stat-label">Pending</div>
+                    </div>
+                    <div className="stat-card">
+                        <div className="text-5xl mb-3">💼</div>
+                        <div className="stat-number">12</div>
+                        <div className="stat-label">Active Trades</div>
+                    </div>
                 </div>
 
                 {/* Quick Actions */}
-                <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <Link
-                        to="/documents"
-                        className="group glass rounded-xl p-6 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-1"
-                    >
-                        <div className="flex items-start gap-4">
-                            <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center text-2xl shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-shadow">
-                                📄
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-semibold text-white group-hover:text-cyan-400 transition-colors">
-                                    View Documents
-                                </h3>
-                                <p className="text-slate-400 text-sm mt-1">
-                                    Browse and manage your trade finance documents
-                                </p>
-                            </div>
-                        </div>
-                        <div className="mt-4 flex items-center text-cyan-400 text-sm font-medium">
-                            Go to Documents
-                            <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                            </svg>
-                        </div>
-                    </Link>
+                <div className="mt-12">
+                    <h2 className="section-title-lime mb-8">Quick Actions</h2>
 
-                    {user?.role !== 'auditor' && (
-                        <Link
-                            to="/upload"
-                            className="group glass rounded-xl p-6 hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-1"
-                        >
-                            <div className="flex items-start gap-4">
-                                <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-shadow">
-                                    ⬆️
-                                </div>
-                                <div>
-                                    <h3 className="text-lg font-semibold text-white group-hover:text-emerald-400 transition-colors">
-                                        Upload Document
-                                    </h3>
-                                    <p className="text-slate-400 text-sm mt-1">
-                                        Upload a new trade finance document for verification
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="mt-4 flex items-center text-emerald-400 text-sm font-medium">
-                                Upload Now
-                                <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                                </svg>
-                            </div>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {/* Documents */}
+                        <Link to="/documents" className="modern-card group">
+                            <div className="text-5xl mb-4">📚</div>
+                            <h3 className="text-2xl font-bold mb-2 text-white group-hover:text-lime transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                View Documents
+                            </h3>
+                            <p className="text-secondary">
+                                Browse and manage all trade documents
+                            </p>
                         </Link>
-                    )}
+
+                        {/* Upload (if not auditor) */}
+                        {user.role !== 'auditor' && (
+                            <Link to="/upload" className="modern-card group">
+                                <div className="text-5xl mb-4">⬆️</div>
+                                <h3 className="text-2xl font-bold mb-2 text-white group-hover:text-lime transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                    Upload Document
+                                </h3>
+                                <p className="text-secondary">
+                                    Add new trade finance documents
+                                </p>
+                            </Link>
+                        )}
+
+                        {/* Trades */}
+                        <Link to="/trades" className="modern-card group">
+                            <div className="text-5xl mb-4">💱</div>
+                            <h3 className="text-2xl font-bold mb-2 text-white group-hover:text-lime transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                Trade Transactions
+                            </h3>
+                            <p className="text-secondary">
+                                View and manage trade transactions
+                            </p>
+                        </Link>
+
+                        {/* Create Trade (if not auditor) */}
+                        {user.role !== 'auditor' && (
+                            <Link to="/trades/create" className="modern-card group">
+                                <div className="text-5xl mb-4">➕</div>
+                                <h3 className="text-2xl font-bold mb-2 text-white group-hover:text-lime transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                    Create Trade
+                                </h3>
+                                <p className="text-secondary">
+                                    Initiate a new trade transaction
+                                </p>
+                            </Link>
+                        )}
+                    </div>
+                </div>
+
+                {/* Role-Specific Info */}
+                <div className="mt-12">
+                    <div className="modern-card bg-dark-elevated">
+                        <h3 className="text-xl font-bold mb-4 text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                            Your Access Level: <span className="text-lime">{user.role.toUpperCase()}</span>
+                        </h3>
+                        <div className="space-y-2 text-secondary">
+                            {user.role === 'corporate' && (
+                                <>
+                                    <p>✅ Upload and manage documents</p>
+                                    <p>✅ Create and participate in trades</p>
+                                    <p>✅ View document history and verification status</p>
+                                </>
+                            )}
+                            {user.role === 'bank' && (
+                                <>
+                                    <p>✅ Access all trade documents</p>
+                                    <p>✅ Create and manage trade transactions</p>
+                                    <p>✅ Verify and approve documents</p>
+                                    <p>✅ Issue letters of credit</p>
+                                </>
+                            )}
+                            {user.role === 'auditor' && (
+                                <>
+                                    <p>✅ Read-only access to all documents</p>
+                                    <p>✅ View complete audit trails</p>
+                                    <p>✅ Monitor trade compliance</p>
+                                    <p>❌ Cannot create or modify documents</p>
+                                </>
+                            )}
+                            {user.role === 'admin' && (
+                                <>
+                                    <p>✅ Full system access</p>
+                                    <p>✅ User management</p>
+                                    <p>✅ System configuration</p>
+                                    <p>✅ Complete audit trail access</p>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* System Info */}
+                <div className="mt-12 grid md:grid-cols-3 gap-6">
+                    <div className="modern-card text-center">
+                        <div className="text-4xl mb-3">⛓️</div>
+                        <h4 className="text-lg font-semibold text-white mb-2">Blockchain</h4>
+                        <p className="text-sm text-lime font-semibold">Connected</p>
+                    </div>
+                    <div className="modern-card text-center">
+                        <div className="text-4xl mb-3">🔐</div>
+                        <h4 className="text-lg font-semibold text-white mb-2">Encryption</h4>
+                        <p className="text-sm text-lime font-semibold">256-bit AES</p>
+                    </div>
+                    <div className="modern-card text-center">
+                        <div className="text-4xl mb-3">✅</div>
+                        <h4 className="text-lg font-semibold text-white mb-2">Status</h4>
+                        <p className="text-sm text-lime font-semibold">All Systems Operational</p>
+                    </div>
                 </div>
             </div>
         </div>

@@ -4,26 +4,15 @@ import { documentService } from '../services/documentService';
 import { DocumentType } from '../types/document.types';
 
 export default function UploadDocumentPage() {
+    const [docType, setDocType] = useState<DocumentType>('BILL_OF_LADING');
+    const [docNumber, setDocNumber] = useState('');
+    const [issuedAt, setIssuedAt] = useState('');
     const [file, setFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
-    const [formData, setFormData] = useState({
-        doc_type: 'INVOICE' as DocumentType,
-        doc_number: '',
-        issued_at: '',
-    });
-    const [isLoading, setIsLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
+    const [success, setSuccess] = useState(false);
     const navigate = useNavigate();
-
-    const documentTypes = [
-        { value: 'LOC', label: 'Letter of Credit', icon: '📜' },
-        { value: 'INVOICE', label: 'Invoice', icon: '🧾' },
-        { value: 'BILL_OF_LADING', label: 'Bill of Lading', icon: '🚢' },
-        { value: 'PO', label: 'Purchase Order', icon: '📝' },
-        { value: 'COO', label: 'Certificate of Origin', icon: '🌍' },
-        { value: 'INSURANCE_CERT', label: 'Insurance Certificate', icon: '🛡️' },
-    ];
 
     const handleDragOver = (e: React.DragEvent) => {
         e.preventDefault();
@@ -44,212 +33,262 @@ export default function UploadDocumentPage() {
         }
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!file) {
-            setError('Please select a file');
-            return;
-        }
-
-        setError('');
-        setSuccess('');
-        setIsLoading(true);
-
-        try {
-            const uploadData = new FormData();
-            uploadData.append('file', file);
-            uploadData.append('doc_type', formData.doc_type);
-            uploadData.append('doc_number', formData.doc_number);
-            uploadData.append('issued_at', new Date(formData.issued_at).toISOString());
-
-            const document = await documentService.uploadDocument(uploadData);
-            setSuccess('Document uploaded successfully!');
-            setTimeout(() => {
-                navigate(`/documents/${document.id}`);
-            }, 1500);
-        } catch (err: any) {
-            setError(err.response?.data?.detail || 'Upload failed. Please try again.');
-        } finally {
-            setIsLoading(false);
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            setFile(e.target.files[0]);
         }
     };
 
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+
+        if (!file) {
+            setError('Please select a file to upload');
+            return;
+        }
+
+        if (!docNumber || !issuedAt) {
+            setError('Please fill in all required fields');
+            return;
+        }
+
+        try {
+            setLoading(true);
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('doc_type', docType);
+            formData.append('doc_number', docNumber);
+            formData.append('issued_at', issuedAt);
+
+            await documentService.uploadDocument(formData);
+            setSuccess(true);
+
+            // Redirect after success
+            setTimeout(() => {
+                navigate('/documents');
+            }, 2000);
+        } catch (err: any) {
+            setError(err.response?.data?.detail || 'Upload failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (success) {
+        return (
+            <div className="min-h-screen bg-dark flex items-center justify-center">
+                <div className="modern-card-lime text-center max-w-md">
+                    <div className="text-6xl mb-4">✅</div>
+                    <h2 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                        Upload Successful!
+                    </h2>
+                    <p className="text-secondary">
+                        Your document has been uploaded and recorded on the blockchain.
+                    </p>
+                    <p className="text-lime mt-4">
+                        Redirecting to documents...
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-            <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-dark">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Header */}
-                <div className="mb-8 animate-fade-in-up">
-                    <h1 className="text-3xl font-bold text-white mb-2">Upload Document</h1>
-                    <p className="text-slate-400">Add a new trade finance document to the ledger</p>
+                <div className="mb-8">
+                    <button
+                        onClick={() => navigate('/documents')}
+                        className="text-lime hover:underline mb-4 flex items-center gap-2"
+                    >
+                        ← Back to Documents
+                    </button>
+                    <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                        Upload Document
+                    </h1>
+                    <p className="text-secondary">
+                        Upload and verify trade finance documents on the blockchain
+                    </p>
                 </div>
 
-                <div className="glass rounded-2xl p-8 animate-fade-in-up stagger-1">
+                {/* Form Card */}
+                <div className="modern-card-lime">
                     {error && (
-                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-6 animate-fade-in-up">
-                            <div className="flex items-center gap-2">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                {error}
-                            </div>
-                        </div>
-                    )}
-
-                    {success && (
-                        <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl mb-6 animate-fade-in-up">
-                            <div className="flex items-center gap-2">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                </svg>
-                                {success}
-                            </div>
+                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300">
+                            {error}
                         </div>
                     )}
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Document Type */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-3">
-                                Document Type
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Document Type *
                             </label>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                                {documentTypes.map((type) => (
-                                    <button
-                                        key={type.value}
-                                        type="button"
-                                        onClick={() => setFormData({ ...formData, doc_type: type.value as DocumentType })}
-                                        className={`p-3 rounded-xl border text-left transition-all duration-200 ${formData.doc_type === type.value
-                                                ? 'bg-cyan-500/20 border-cyan-500 text-white'
-                                                : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-slate-600'
-                                            }`}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xl">{type.icon}</span>
-                                            <span className="text-sm font-medium">{type.label}</span>
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
+                            <select
+                                value={docType}
+                                onChange={(e) => setDocType(e.target.value as DocumentType)}
+                                className="modern-input"
+                                required
+                            >
+                                <option value="BILL_OF_LADING">Bill of Lading</option>
+                                <option value="LOC">Letter of Credit</option>
+                                <option value="INVOICE">Commercial Invoice</option>
+                                <option value="PO">Purchase Order</option>
+                                <option value="COO">Certificate of Origin</option>
+                                <option value="INSURANCE_CERT">Insurance Certificate</option>
+                            </select>
                         </div>
 
                         {/* Document Number */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">
-                                Document Number
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Document Number *
                             </label>
                             <input
                                 type="text"
-                                value={formData.doc_number}
-                                onChange={(e) => setFormData({ ...formData, doc_number: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200"
-                                placeholder="e.g., INV-2024-001"
+                                value={docNumber}
+                                onChange={(e) => setDocNumber(e.target.value)}
+                                className="modern-input"
+                                placeholder="e.g., BL-2024-001"
                                 required
                             />
+                            <p className="mt-2 text-xs text-muted">
+                                Unique identifier for this document
+                            </p>
                         </div>
 
                         {/* Issue Date */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">
-                                Issue Date
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Issue Date *
                             </label>
                             <input
                                 type="date"
-                                value={formData.issued_at}
-                                onChange={(e) => setFormData({ ...formData, issued_at: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200"
+                                value={issuedAt}
+                                onChange={(e) => setIssuedAt(e.target.value)}
+                                className="modern-input"
                                 required
                             />
                         </div>
 
                         {/* File Upload */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">
-                                Document File
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Document File *
                             </label>
                             <div
                                 onDragOver={handleDragOver}
                                 onDragLeave={handleDragLeave}
                                 onDrop={handleDrop}
-                                className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${isDragging
-                                        ? 'border-cyan-500 bg-cyan-500/10'
-                                        : file
-                                            ? 'border-emerald-500 bg-emerald-500/10'
-                                            : 'border-slate-700 hover:border-slate-600'
+                                className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${isDragging
+                                        ? 'border-lime bg-lime/5'
+                                        : 'border-dark-elevated hover:border-lime/50'
                                     }`}
                             >
-                                <input
-                                    type="file"
-                                    onChange={(e) => setFile(e.target.files?.[0] || null)}
-                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                    required={!file}
-                                />
                                 {file ? (
-                                    <div className="text-center">
-                                        <div className="w-16 h-16 bg-emerald-500/20 rounded-xl flex items-center justify-center text-3xl mx-auto mb-4">
-                                            📄
-                                        </div>
-                                        <p className="text-white font-medium">{file.name}</p>
-                                        <p className="text-slate-400 text-sm mt-1">
+                                    <div>
+                                        <div className="text-5xl mb-3">📄</div>
+                                        <p className="text-white font-semibold mb-1">{file.name}</p>
+                                        <p className="text-secondary text-sm mb-4">
                                             {(file.size / 1024).toFixed(2)} KB
                                         </p>
                                         <button
                                             type="button"
-                                            onClick={(e) => { e.stopPropagation(); setFile(null); }}
-                                            className="mt-3 text-red-400 hover:text-red-300 text-sm"
+                                            onClick={() => setFile(null)}
+                                            className="text-red-400 hover:text-red-300 text-sm"
                                         >
                                             Remove file
                                         </button>
                                     </div>
                                 ) : (
                                     <div>
-                                        <div className="w-16 h-16 bg-slate-800 rounded-xl flex items-center justify-center text-3xl mx-auto mb-4">
-                                            📁
-                                        </div>
-                                        <p className="text-white font-medium">
-                                            Drop your file here, or <span className="text-cyan-400">browse</span>
+                                        <div className="text-5xl mb-3">⬆️</div>
+                                        <p className="text-white mb-2">
+                                            Drag and drop your file here, or
                                         </p>
-                                        <p className="text-slate-500 text-sm mt-1">
-                                            PDF, Images, and documents up to 50MB
+                                        <label className="btn-outline-lime inline-block cursor-pointer">
+                                            Browse Files
+                                            <input
+                                                type="file"
+                                                onChange={handleFileChange}
+                                                className="hidden"
+                                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                            />
+                                        </label>
+                                        <p className="text-muted text-xs mt-4">
+                                            Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 10MB)
                                         </p>
                                     </div>
                                 )}
                             </div>
                         </div>
 
-                        {/* Actions */}
-                        <div className="flex gap-4 pt-4">
-                            <button
-                                type="submit"
-                                disabled={isLoading}
-                                className="flex-1 py-3 px-4 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200"
-                            >
-                                {isLoading ? (
-                                    <span className="flex items-center justify-center gap-2">
-                                        <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                        </svg>
-                                        Uploading...
-                                    </span>
-                                ) : (
-                                    <span className="flex items-center justify-center gap-2">
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                                        </svg>
-                                        Upload Document
-                                    </span>
-                                )}
-                            </button>
+                        {/* Info Box */}
+                        <div className="p-4 bg-dark-elevated border border-border-dark rounded-xl">
+                            <h4 className="text-sm font-semibold text-white mb-2">📋 Important Information</h4>
+                            <ul className="text-sm text-secondary space-y-1">
+                                <li>✓ Document will be stored securely and encrypted</li>
+                                <li>✓ SHA-256 hash will be recorded on blockchain</li>
+                                <li>✓ Immutable audit trail will be created</li>
+                                <li>✓ Document can be verified by all authorized parties</li>
+                            </ul>
+                        </div>
+
+                        {/* Submit Buttons */}
+                        <div className="flex gap-4">
                             <button
                                 type="button"
                                 onClick={() => navigate('/documents')}
-                                className="px-6 py-3 bg-slate-800 text-slate-300 font-medium rounded-xl border border-slate-700 hover:bg-slate-700 hover:border-slate-600 transition-all duration-200"
+                                className="btn-dark flex-1"
                             >
                                 Cancel
                             </button>
+                            <button
+                                type="submit"
+                                disabled={loading || !file}
+                                className="btn-lime flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {loading ? (
+                                    <span className="flex items-center justify-center gap-2">
+                                        <div className="spinner w-5 h-5 border-dark" />
+                                        Uploading...
+                                    </span>
+                                ) : (
+                                    '⬆️ Upload Document'
+                                )}
+                            </button>
                         </div>
                     </form>
+                </div>
+
+                {/* Help Section */}
+                <div className="mt-8 modern-card">
+                    <h3 className="text-lg font-bold text-white mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                        Upload Guidelines
+                    </h3>
+                    <div className="grid md:grid-cols-2 gap-4 text-sm text-secondary">
+                        <div>
+                            <h4 className="text-white font-semibold mb-2">✅ Do</h4>
+                            <ul className="space-y-1">
+                                <li>• Use clear, legible scans</li>
+                                <li>• Ensure all information is visible</li>
+                                <li>• Use unique document numbers</li>
+                                <li>• Upload original/certified copies</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="text-white font-semibold mb-2">❌ Don't</h4>
+                            <ul className="space-y-1">
+                                <li>• Upload blurry or incomplete documents</li>
+                                <li>• Use duplicate document numbers</li>
+                                <li>• Exceed file size limits</li>
+                                <li>• Upload unsupported file formats</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

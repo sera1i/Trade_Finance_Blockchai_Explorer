@@ -69,7 +69,7 @@ class TradeService:
             seller_id=trade_data.seller_id,
             amount=trade_data.amount,
             currency=trade_data.currency.upper(),
-            status=TradeStatus.PENDING
+            status=TradeStatus.PENDING.value  # Use .value to get 'pending'
         )
         
         db.add(new_trade)

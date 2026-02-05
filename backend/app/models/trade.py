@@ -13,7 +13,7 @@ trade_documents = Table(
 )
 
 
-class TradeStatus(str, enum.Enum):
+class TradeStatus(enum.Enum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
@@ -29,7 +29,11 @@ class TradeTransaction(Base):
     seller_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     amount = Column(Numeric(15, 2), nullable=False)
     currency = Column(String(3), nullable=False)
-    status = Column(Enum(TradeStatus), nullable=False, default=TradeStatus.PENDING)
+    status = Column(
+        Enum(TradeStatus, values_callable=lambda x: [e.value for e in x]),
+        nullable=False,
+        default=TradeStatus.PENDING.value
+    )
     created_at = Column(TIMESTAMP, server_default=func.now(), nullable=False)
     updated_at = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now(), nullable=False)
     

@@ -28,66 +28,55 @@ function Navbar() {
     };
 
     return (
-        <nav className="bg-slate-900/95 backdrop-blur-lg border-b border-slate-700/50 sticky top-0 z-50">
+        <nav className="navbar-modern">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between h-16">
                     <div className="flex items-center">
-                        <a href="/" className="flex items-center gap-2 group">
-                            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:shadow-blue-500/40 transition-shadow">
-                                <span className="text-sm">⛓️</span>
+                        <a href="/" className="flex items-center gap-3 group">
+                            <div className="w-10 h-10 bg-gradient-to-br from-[#BFFF00] to-[#C0FF00] flex items-center justify-center rounded-lg transition-all duration-300 group-hover:scale-110">
+                                <span className="text-lg">⛓️</span>
                             </div>
-                            <span className="text-lg font-bold bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
-                                Trade Finance Explorer
+                            <span className="text-xl font-bold text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                TradeFin
                             </span>
                         </a>
                     </div>
-                    <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-2">
                         <a
                             href="/dashboard"
-                            className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/dashboard'
-                                ? 'text-cyan-400 bg-cyan-500/10'
-                                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                                }`}
+                            className={`nav-link ${location.pathname === '/dashboard' ? 'active' : ''}`}
                         >
                             Dashboard
                         </a>
                         <a
                             href="/documents"
-                            className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/documents' || location.pathname.startsWith('/documents/')
-                                ? 'text-cyan-400 bg-cyan-500/10'
-                                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                                }`}
+                            className={`nav-link ${location.pathname === '/documents' || location.pathname.startsWith('/documents/') ? 'active' : ''}`}
                         >
                             Documents
                         </a>
                         <a
                             href="/trades"
-                            className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/trades' || location.pathname.startsWith('/trades/')
-                                ? 'text-cyan-400 bg-cyan-500/10'
-                                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                                }`}
+                            className={`nav-link ${location.pathname === '/trades' || location.pathname.startsWith('/trades/') ? 'active' : ''}`}
                         >
                             Trades
                         </a>
                         {user.role !== 'auditor' && (
                             <a
                                 href="/upload"
-                                className={`px-3 py-2 rounded-lg transition-all duration-200 ${location.pathname === '/upload'
-                                    ? 'text-cyan-400 bg-cyan-500/10'
-                                    : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                                    }`}
+                                className={`nav-link ${location.pathname === '/upload' ? 'active' : ''}`}
                             >
                                 Upload
                             </a>
                         )}
-                        <div className="flex items-center gap-4 ml-4 pl-4 border-l border-slate-700">
-                            <span className="text-sm text-slate-400">{user.name}</span>
-                            <span className="text-xs px-2 py-1 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-cyan-300 rounded-full capitalize border border-cyan-500/30">
-                                {user.role}
-                            </span>
+                        <div className="flex items-center gap-3 ml-4 pl-4 border-l border-gray-700">
+                            <div className="text-right">
+                                <div className="text-sm font-medium text-white">{user.name}</div>
+                                <div className="text-xs text-[#BFFF00] font-semibold uppercase">{user.role}</div>
+                            </div>
                             <button
                                 onClick={handleLogout}
-                                className="text-sm text-red-400 hover:text-red-300 px-3 py-1.5 rounded-lg hover:bg-red-500/10 transition-all duration-200"
+                                className="btn-outline-lime text-sm"
+                                style={{ padding: '0.5rem 1rem' }}
                             >
                                 Logout
                             </button>

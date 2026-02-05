@@ -1,180 +1,156 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { authService } from '../services/authService';
-
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 export default function RegisterPage() {
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         password: '',
-        confirmPassword: '',
-        org_name: '',
+        role: 'corporate'
     });
     const [error, setError] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
-
-        if (formData.password !== formData.confirmPassword) {
-            setError('Passwords do not match');
-            return;
-        }
-
-        setIsLoading(true);
+        setLoading(true);
 
         try {
-            await authService.register({
-                name: formData.name,
-                email: formData.email,
-                password: formData.password,
-                org_name: formData.org_name,
-            });
+            await axios.post('http://localhost:8000/api/v1/auth/register', formData);
             navigate('/login');
         } catch (err: any) {
-            setError(err.response?.data?.detail || 'Registration failed');
+            setError(err.response?.data?.detail || 'Registration failed. Please try again.');
         } finally {
-            setIsLoading(false);
+            setLoading(false);
         }
     };
 
-
-
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center py-12 relative overflow-hidden">
-            {/* Animated background elements */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl animate-float"></div>
-                <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-float-slow"></div>
-                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-emerald-500/10 rounded-full animate-spin-slow"></div>
-            </div>
-
-            <div className="relative z-10 w-full max-w-md px-4 animate-fade-in-up">
+        <div className="min-h-screen bg-dark flex items-center justify-center px-4 sm:px-6 lg:px-8">
+            <div className="max-w-md w-full">
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <Link to="/" className="inline-flex items-center gap-3 group">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:shadow-blue-500/50 transition-shadow">
-                            <span className="text-2xl">⛓️</span>
+                    <div className="flex justify-center mb-4">
+                        <div className="w-16 h-16 bg-gradient-to-br from-[#BFFF00] to-[#C0FF00] rounded-2xl flex items-center justify-center">
+                            <span className="text-3xl">⛓️</span>
                         </div>
-                        <span className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
-                            Trade Finance Explorer
-                        </span>
-                    </Link>
+                    </div>
+                    <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                        Create Account
+                    </h1>
+                    <p className="text-secondary">
+                        Join the blockchain trade finance platform
+                    </p>
                 </div>
 
-                {/* Register Card */}
-                <div className="glass rounded-2xl p-8 shadow-2xl shadow-black/20">
-                    <h2 className="text-2xl font-bold text-white mb-6 text-center">Create Account</h2>
-
+                {/* Form Card */}
+                <div className="modern-card">
                     {error && (
-                        <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl mb-6 animate-fade-in-up">
-                            <div className="flex items-center gap-2">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                {error}
-                            </div>
+                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300">
+                            {error}
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-5">
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Name */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">Full Name</label>
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Full Name
+                            </label>
                             <input
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200"
+                                className="modern-input"
                                 placeholder="John Doe"
                                 required
                             />
                         </div>
 
+                        {/* Email */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Email Address
+                            </label>
                             <input
                                 type="email"
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200"
-                                placeholder="you@example.com"
+                                className="modern-input"
+                                placeholder="your@email.com"
                                 required
                             />
                         </div>
 
+                        {/* Password */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">Organization Name</label>
-                            <input
-                                type="text"
-                                value={formData.org_name}
-                                onChange={(e) => setFormData({ ...formData, org_name: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200"
-                                placeholder="Acme Corporation"
-                                required
-                            />
-                        </div>
-
-
-
-                        <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Password
+                            </label>
                             <input
                                 type="password"
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200"
+                                className="modern-input"
                                 placeholder="••••••••"
                                 required
                                 minLength={8}
                             />
                         </div>
 
+                        {/* Role */}
                         <div>
-                            <label className="block text-sm font-medium text-slate-300 mb-2">Confirm Password</label>
-                            <input
-                                type="password"
-                                value={formData.confirmPassword}
-                                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                                className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all duration-200"
-                                placeholder="••••••••"
-                                required
-                            />
+                            <label className="block text-sm font-medium text-white mb-2">
+                                Account Type
+                            </label>
+                            <select
+                                value={formData.role}
+                                onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                                className="modern-input"
+                            >
+                                <option value="corporate">Corporate</option>
+                                <option value="bank">Bank</option>
+                            </select>
+                            <p className="mt-2 text-xs text-muted">
+                                Note: Admin and Auditor accounts must be created by an administrator
+                            </p>
                         </div>
 
+                        {/* Submit Button */}
                         <button
                             type="submit"
-                            disabled={isLoading}
-                            className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all duration-200"
+                            disabled={loading}
+                            className="w-full btn-lime text-lg py-3 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            {isLoading ? (
+                            {loading ? (
                                 <span className="flex items-center justify-center gap-2">
-                                    <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                    </svg>
+                                    <div className="spinner w-5 h-5" />
                                     Creating account...
                                 </span>
-                            ) : 'Create Account'}
+                            ) : (
+                                'Create Account'
+                            )}
                         </button>
                     </form>
 
+                    {/* Login Link */}
                     <div className="mt-6 text-center">
-                        <p className="text-slate-400">
+                        <p className="text-secondary">
                             Already have an account?{' '}
-                            <Link to="/login" className="text-cyan-400 hover:text-cyan-300 font-medium transition-colors">
-                                Sign in
+                            <Link to="/login" className="text-lime hover:underline font-semibold">
+                                Sign In
                             </Link>
                         </p>
                     </div>
                 </div>
 
-                {/* Back to home */}
+                {/* Back to Home */}
                 <div className="mt-6 text-center">
-                    <Link to="/" className="text-slate-500 hover:text-slate-300 text-sm transition-colors">
-                        ← Back to home
+                    <Link to="/" className="text-secondary hover:text-lime transition-colors">
+                        ← Back to Home
                     </Link>
                 </div>
             </div>
