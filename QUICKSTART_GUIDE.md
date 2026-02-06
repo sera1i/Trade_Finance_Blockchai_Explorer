@@ -239,18 +239,3 @@ You'll know the system is working correctly when:
 7. ✅ Corporate users can only see their own documents
 8. ✅ JWT tokens work for authentication
 
----
-
-**Happy Testing! 🚀**
-
-If you encounter any issues not covered here, check the logs:
-```bash
-# Backend logs
-docker-compose logs -f backend
-
-# Database logs
-docker-compose logs -f postgres
-
-# All logs
-docker-compose logs -f
-```
