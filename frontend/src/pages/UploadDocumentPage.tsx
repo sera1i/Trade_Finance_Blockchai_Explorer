@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Upload, FileText, Check, Minus } from 'lucide-react';
 import { documentService } from '../services/documentService';
 import { DocumentType } from '../types/document.types';
+import { VerificationSeal } from '../components/BrandMark';
 
 export default function UploadDocumentPage() {
     const [docType, setDocType] = useState<DocumentType>('BILL_OF_LADING');
@@ -44,12 +46,12 @@ export default function UploadDocumentPage() {
         setError('');
 
         if (!file) {
-            setError('Please select a file to upload');
+            setError('Select a file to upload');
             return;
         }
 
         if (!docNumber || !issuedAt) {
-            setError('Please fill in all required fields');
+            setError('Fill in all required fields');
             return;
         }
 
@@ -64,7 +66,6 @@ export default function UploadDocumentPage() {
             await documentService.uploadDocument(formData);
             setSuccess(true);
 
-            // Redirect after success
             setTimeout(() => {
                 navigate('/documents');
             }, 2000);
@@ -77,17 +78,19 @@ export default function UploadDocumentPage() {
 
     if (success) {
         return (
-            <div className="min-h-screen bg-dark flex items-center justify-center">
-                <div className="modern-card-lime text-center max-w-md">
-                    <div className="text-6xl mb-4">✅</div>
-                    <h2 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                        Upload Successful!
+            <div className="min-h-screen bg-[#141415] flex items-center justify-center px-6">
+                <div className="surface-card text-center max-w-md w-full">
+                    <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[rgba(245,158,11,0.12)] text-[#f59e0b] mb-4">
+                        <VerificationSeal size={20} />
+                    </div>
+                    <h2 className="text-[20px] font-medium text-[#ededed]">
+                        Document recorded
                     </h2>
-                    <p className="text-secondary">
-                        Your document has been uploaded and recorded on the blockchain.
+                    <p className="mt-2 text-[14px] text-[#a1a1a6]">
+                        The document has been encrypted and its SHA-256 hash anchored to the ledger.
                     </p>
-                    <p className="text-lime mt-4">
-                        Redirecting to documents...
+                    <p className="mt-4 text-[13px] font-mono text-[#85858b]">
+                        Redirecting to documents
                     </p>
                 </div>
             </div>
@@ -95,122 +98,123 @@ export default function UploadDocumentPage() {
     }
 
     return (
-        <div className="min-h-screen bg-dark">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-[#141415]">
+            <div className="max-w-3xl mx-auto px-6 py-8">
                 {/* Header */}
                 <div className="mb-8">
                     <button
                         onClick={() => navigate('/documents')}
-                        className="text-lime hover:underline mb-4 flex items-center gap-2"
+                        className="inline-flex items-center gap-1.5 text-[13px] text-[#85858b] hover:text-[#ededed] transition-colors duration-150 mb-4"
                     >
-                        ← Back to Documents
+                        <ArrowLeft size={14} strokeWidth={1.5} />
+                        <span>Back to documents</span>
                     </button>
-                    <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                        Upload Document
+                    <h1 className="text-[28px] font-medium text-[#ededed]">
+                        Upload document
                     </h1>
-                    <p className="text-secondary">
-                        Upload and verify trade finance documents on the blockchain
+                    <p className="mt-1 text-[14px] text-[#a1a1a6]">
+                        Encrypt and anchor a trade finance document on the ledger
                     </p>
                 </div>
 
                 {/* Form Card */}
-                <div className="modern-card-lime">
+                <div className="surface-card">
                     {error && (
-                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300">
+                        <div className="mb-6 p-3 bg-[rgba(229,72,77,0.12)] border border-[rgba(229,72,77,0.25)] rounded-[8px] text-[13px] text-[#e5484d]">
                             {error}
                         </div>
                     )}
 
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Document Type */}
-                        <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Document Type *
-                            </label>
-                            <select
-                                value={docType}
-                                onChange={(e) => setDocType(e.target.value as DocumentType)}
-                                className="modern-input"
-                                required
-                            >
-                                <option value="BILL_OF_LADING">Bill of Lading</option>
-                                <option value="LOC">Letter of Credit</option>
-                                <option value="INVOICE">Commercial Invoice</option>
-                                <option value="PO">Purchase Order</option>
-                                <option value="COO">Certificate of Origin</option>
-                                <option value="INSURANCE_CERT">Insurance Certificate</option>
-                            </select>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                    Document type
+                                </label>
+                                <select
+                                    value={docType}
+                                    onChange={(e) => setDocType(e.target.value as DocumentType)}
+                                    className="input-field"
+                                    required
+                                >
+                                    <option value="BILL_OF_LADING">Bill of Lading</option>
+                                    <option value="LOC">Letter of Credit</option>
+                                    <option value="INVOICE">Commercial Invoice</option>
+                                    <option value="PO">Purchase Order</option>
+                                    <option value="COO">Certificate of Origin</option>
+                                    <option value="INSURANCE_CERT">Insurance Certificate</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                    Issue date
+                                </label>
+                                <input
+                                    type="date"
+                                    value={issuedAt}
+                                    onChange={(e) => setIssuedAt(e.target.value)}
+                                    className="input-field"
+                                    required
+                                />
+                            </div>
                         </div>
 
-                        {/* Document Number */}
                         <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Document Number *
+                            <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                Document number
                             </label>
                             <input
                                 type="text"
                                 value={docNumber}
                                 onChange={(e) => setDocNumber(e.target.value)}
-                                className="modern-input"
-                                placeholder="e.g., BL-2024-001"
+                                className="input-field font-mono"
+                                placeholder="BL-2026-0842"
                                 required
                             />
-                            <p className="mt-2 text-xs text-muted">
-                                Unique identifier for this document
+                            <p className="mt-1.5 text-[12px] text-[#85858b]">
+                                Unique reference identifier for this document
                             </p>
-                        </div>
-
-                        {/* Issue Date */}
-                        <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Issue Date *
-                            </label>
-                            <input
-                                type="date"
-                                value={issuedAt}
-                                onChange={(e) => setIssuedAt(e.target.value)}
-                                className="modern-input"
-                                required
-                            />
                         </div>
 
                         {/* File Upload */}
                         <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Document File *
+                            <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                Document file
                             </label>
                             <div
                                 onDragOver={handleDragOver}
                                 onDragLeave={handleDragLeave}
                                 onDrop={handleDrop}
-                                className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${isDragging
-                                        ? 'border-lime bg-lime/5'
-                                        : 'border-dark-elevated hover:border-lime/50'
-                                    }`}
+                                className={`border border-dashed rounded-[8px] p-8 text-center transition-colors duration-150 ${
+                                    isDragging
+                                        ? 'border-[#f59e0b] bg-[rgba(245,158,11,0.06)]'
+                                        : 'border-[rgba(237,237,237,0.14)] bg-[#0f0f10] hover:border-[rgba(237,237,237,0.28)]'
+                                }`}
                             >
                                 {file ? (
-                                    <div>
-                                        <div className="text-5xl mb-3">📄</div>
-                                        <p className="text-white font-semibold mb-1">{file.name}</p>
-                                        <p className="text-secondary text-sm mb-4">
+                                    <div className="flex flex-col items-center">
+                                        <FileText size={20} strokeWidth={1.5} className="text-[#ededed] mb-3" />
+                                        <p className="text-[14px] font-medium text-[#ededed]">{file.name}</p>
+                                        <p className="mt-1 text-[12px] font-mono text-[#85858b] tabular-nums">
                                             {(file.size / 1024).toFixed(2)} KB
                                         </p>
                                         <button
                                             type="button"
                                             onClick={() => setFile(null)}
-                                            className="text-red-400 hover:text-red-300 text-sm"
+                                            className="mt-4 text-[13px] text-[#e5484d] hover:underline"
                                         >
                                             Remove file
                                         </button>
                                     </div>
                                 ) : (
-                                    <div>
-                                        <div className="text-5xl mb-3">⬆️</div>
-                                        <p className="text-white mb-2">
-                                            Drag and drop your file here, or
+                                    <div className="flex flex-col items-center">
+                                        <Upload size={20} strokeWidth={1.5} className="text-[#85858b] mb-3" />
+                                        <p className="text-[14px] text-[#ededed] mb-3">
+                                            Drag and drop a file here, or browse
                                         </p>
-                                        <label className="btn-outline-lime inline-block cursor-pointer">
-                                            Browse Files
+                                        <label className="btn-secondary btn-sm cursor-pointer">
+                                            Browse files
                                             <input
                                                 type="file"
                                                 onChange={handleFileChange}
@@ -218,8 +222,8 @@ export default function UploadDocumentPage() {
                                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
                                             />
                                         </label>
-                                        <p className="text-muted text-xs mt-4">
-                                            Supported formats: PDF, DOC, DOCX, JPG, PNG (Max 10MB)
+                                        <p className="mt-4 text-[12px] text-[#85858b]">
+                                            PDF, DOC, DOCX, JPG, or PNG up to 10 MB
                                         </p>
                                     </div>
                                 )}
@@ -227,65 +231,81 @@ export default function UploadDocumentPage() {
                         </div>
 
                         {/* Info Box */}
-                        <div className="p-4 bg-dark-elevated border border-border-dark rounded-xl">
-                            <h4 className="text-sm font-semibold text-white mb-2">📋 Important Information</h4>
-                            <ul className="text-sm text-secondary space-y-1">
-                                <li>✓ Document will be stored securely and encrypted</li>
-                                <li>✓ SHA-256 hash will be recorded on blockchain</li>
-                                <li>✓ Immutable audit trail will be created</li>
-                                <li>✓ Document can be verified by all authorized parties</li>
+                        <div className="p-4 bg-[#0f0f10] border border-[rgba(237,237,237,0.08)] rounded-[8px]">
+                            <h4 className="text-[13px] font-medium text-[#ededed] mb-2">Verification process</h4>
+                            <ul className="text-[13px] text-[#a1a1a6] space-y-1.5">
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>File is encrypted with 256-bit AES before storage</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>SHA-256 fingerprint is recorded on the ledger</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>Authorized parties can verify integrity at any time</span>
+                                </li>
                             </ul>
                         </div>
 
                         {/* Submit Buttons */}
-                        <div className="flex gap-4">
+                        <div className="flex gap-3 pt-2">
                             <button
                                 type="button"
                                 onClick={() => navigate('/documents')}
-                                className="btn-dark flex-1"
+                                className="btn-secondary flex-1"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={loading || !file}
-                                className="btn-lime flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="btn-primary flex-1"
                             >
                                 {loading ? (
                                     <span className="flex items-center justify-center gap-2">
-                                        <div className="spinner w-5 h-5 border-dark" />
-                                        Uploading...
+                                        <span className="spinner w-4 h-4 border-[#0f0f10]/30 border-t-[#0f0f10]" />
+                                        <span>Uploading</span>
                                     </span>
                                 ) : (
-                                    '⬆️ Upload Document'
+                                    <span>Upload document</span>
                                 )}
                             </button>
                         </div>
                     </form>
                 </div>
 
-                {/* Help Section */}
-                <div className="mt-8 modern-card">
-                    <h3 className="text-lg font-bold text-white mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                        Upload Guidelines
+                {/* Guidelines */}
+                <div className="mt-6 surface-card">
+                    <h3 className="text-[15px] font-medium text-[#ededed] mb-4">
+                        Submission guidelines
                     </h3>
-                    <div className="grid md:grid-cols-2 gap-4 text-sm text-secondary">
+                    <div className="grid sm:grid-cols-2 gap-6 text-[13px] text-[#a1a1a6]">
                         <div>
-                            <h4 className="text-white font-semibold mb-2">✅ Do</h4>
-                            <ul className="space-y-1">
-                                <li>• Use clear, legible scans</li>
-                                <li>• Ensure all information is visible</li>
-                                <li>• Use unique document numbers</li>
-                                <li>• Upload original/certified copies</li>
+                            <h4 className="text-[#ededed] font-medium mb-2">Recommended</h4>
+                            <ul className="space-y-1.5">
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>Clear, legible scans of certified originals</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>Unique document reference numbers</span>
+                                </li>
                             </ul>
                         </div>
                         <div>
-                            <h4 className="text-white font-semibold mb-2">❌ Don't</h4>
-                            <ul className="space-y-1">
-                                <li>• Upload blurry or incomplete documents</li>
-                                <li>• Use duplicate document numbers</li>
-                                <li>• Exceed file size limits</li>
-                                <li>• Upload unsupported file formats</li>
+                            <h4 className="text-[#ededed] font-medium mb-2">Avoid</h4>
+                            <ul className="space-y-1.5">
+                                <li className="flex items-center gap-2">
+                                    <Minus size={14} strokeWidth={1.5} className="text-[#85858b] shrink-0" />
+                                    <span>Incomplete or cropped pages</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Minus size={14} strokeWidth={1.5} className="text-[#85858b] shrink-0" />
+                                    <span>Duplicate document numbers</span>
+                                </li>
                             </ul>
                         </div>
                     </div>

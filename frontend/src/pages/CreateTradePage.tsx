@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { ArrowLeft, Check } from 'lucide-react';
+import { apiClient } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function CreateTradePage() {
@@ -17,7 +18,6 @@ export default function CreateTradePage() {
         e.preventDefault();
         setError('');
 
-        // Validation
         if (!buyerId || !sellerId || !amount) {
             setError('All fields are required');
             return;
@@ -33,232 +33,194 @@ export default function CreateTradePage() {
             return;
         }
 
-        // Role validation: current user must be buyer or seller (unless admin)
         if (user?.role !== 'admin') {
             const currentUserId = user?.id?.toString();
             if (buyerId !== currentUserId && sellerId !== currentUserId) {
-                setError(`You must be either the buyer or seller. Your User ID is: ${currentUserId}`);
+                setError(`You must be either the buyer or seller. Your user ID is #${currentUserId}.`);
                 return;
             }
         }
 
         try {
             setLoading(true);
-            const token = localStorage.getItem('access_token');
-            const response = await axios.post(
-                'http://localhost:8000/api/v1/trades',
-                {
-                    buyer_id: parseInt(buyerId),
-                    seller_id: parseInt(sellerId),
-                    amount: parseFloat(amount),
-                    currency: currency
-                },
-                {
-                    headers: { Authorization: `Bearer ${token}` }
-                }
-            );
+            const response = await apiClient.post('/trades', {
+                buyer_id: parseInt(buyerId),
+                seller_id: parseInt(sellerId),
+                amount: parseFloat(amount),
+                currency: currency
+            });
 
-            // Success - navigate to trade details
             navigate(`/trades/${response.data.id}`);
         } catch (err: any) {
-            const errorMsg = err.response?.data?.detail || 'Failed to create trade';
-            setError(errorMsg);
-            console.error('Error creating trade:', err);
+            setError(err.response?.data?.detail || 'Failed to create trade');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-dark">
-            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-[#141415]">
+            <div className="max-w-3xl mx-auto px-6 py-8">
                 {/* Header */}
                 <div className="mb-8">
                     <button
                         onClick={() => navigate('/trades')}
-                        className="text-lime hover:underline mb-4 flex items-center gap-2"
+                        className="inline-flex items-center gap-1.5 text-[13px] text-[#85858b] hover:text-[#ededed] transition-colors duration-150 mb-4"
                     >
-                        ← Back to Trades
+                        <ArrowLeft size={14} strokeWidth={1.5} />
+                        <span>Back to trades</span>
                     </button>
-                    <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                        Create New Trade
+                    <h1 className="text-[28px] font-medium text-[#ededed]">
+                        Create trade
                     </h1>
-                    <p className="text-secondary">
-                        Initiate a new trade transaction between parties
+                    <p className="mt-1 text-[14px] text-[#a1a1a6]">
+                        Initiate a trade transaction between two counterparties
                     </p>
                 </div>
 
                 {/* Current User Info */}
-                <div className="modern-card bg-dark-elevated mb-8">
-                    <div className="flex items-center justify-between">
+                <div className="surface-card mb-6">
+                    <div className="flex items-center justify-between gap-4">
                         <div>
-                            <h3 className="text-lg font-semibold text-white mb-1">Your Information</h3>
-                            <p className="text-secondary text-sm">You are creating this trade as: <span className="text-white">{user?.name}</span></p>
+                            <h2 className="text-[14px] font-medium text-[#ededed]">Participant identity</h2>
+                            <p className="mt-1 text-[13px] text-[#a1a1a6]">
+                                Signed in as <span className="text-[#ededed]">{user?.name}</span>
+                            </p>
                         </div>
                         <div className="text-right">
-                            <p className="text-xs text-muted">Your User ID</p>
-                            <p className="text-3xl font-bold text-lime" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                            <p className="text-[12px] text-[#85858b]">Your user ID</p>
+                            <p className="mt-0.5 text-[24px] font-medium font-mono text-[#f59e0b] tabular-nums leading-none">
                                 #{user?.id}
                             </p>
                         </div>
                     </div>
                     {user?.role !== 'admin' && (
-                        <div className="mt-4 p-3 bg-dark border border-lime/30 rounded-lg">
-                            <p className="text-xs text-secondary">
-                                ℹ️ <strong className="text-white">Important:</strong> You must be either the buyer or seller in this trade.
-                                Use <strong className="text-lime">#{user?.id}</strong> as either Buyer ID or Seller ID.
-                            </p>
-                        </div>
+                        <p className="mt-4 pt-4 border-t border-[rgba(237,237,237,0.08)] text-[12px] text-[#a1a1a6]">
+                            You must be either the buyer or seller in this trade. Enter{' '}
+                            <span className="font-mono text-[#ededed]">#{user?.id}</span> as Buyer ID or Seller ID.
+                        </p>
                     )}
                 </div>
 
                 {/* Form Card */}
-                <div className="modern-card-lime">
+                <div className="surface-card">
                     {error && (
-                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300">
+                        <div className="mb-6 p-3 bg-[rgba(229,72,77,0.12)] border border-[rgba(229,72,77,0.25)] rounded-[8px] text-[13px] text-[#e5484d]">
                             {error}
                         </div>
                     )}
 
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Buyer ID */}
-                        <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Buyer User ID *
-                            </label>
-                            <input
-                                type="number"
-                                value={buyerId}
-                                onChange={(e) => setBuyerId(e.target.value)}
-                                className="modern-input"
-                                placeholder={user?.role !== 'admin' ? `Enter ${user?.id} (your ID) or partner's ID` : 'Enter buyer user ID'}
-                                required
-                                min="1"
-                            />
-                            <p className="mt-2 text-xs text-muted">
-                                {user?.role === 'admin'
-                                    ? 'Must be a Corporate or Bank user ID'
-                                    : `Use your ID (${user?.id}) here if you're the buyer`}
-                            </p>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                    Buyer user ID
+                                </label>
+                                <input
+                                    type="number"
+                                    value={buyerId}
+                                    onChange={(e) => setBuyerId(e.target.value)}
+                                    className="input-field font-mono"
+                                    placeholder={user?.role !== 'admin' ? `${user?.id} or partner ID` : 'Buyer user ID'}
+                                    required
+                                    min="1"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                    Seller user ID
+                                </label>
+                                <input
+                                    type="number"
+                                    value={sellerId}
+                                    onChange={(e) => setSellerId(e.target.value)}
+                                    className="input-field font-mono"
+                                    placeholder={user?.role !== 'admin' ? `${user?.id} or partner ID` : 'Seller user ID'}
+                                    required
+                                    min="1"
+                                />
+                            </div>
                         </div>
 
-                        {/* Seller ID */}
-                        <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Seller User ID *
-                            </label>
-                            <input
-                                type="number"
-                                value={sellerId}
-                                onChange={(e) => setSellerId(e.target.value)}
-                                className="modern-input"
-                                placeholder={user?.role !== 'admin' ? `Enter ${user?.id} (your ID) or partner's ID` : 'Enter seller user ID'}
-                                required
-                                min="1"
-                            />
-                            <p className="mt-2 text-xs text-muted">
-                                {user?.role === 'admin'
-                                    ? 'Must be different from buyer and a Corporate or Bank user'
-                                    : `Use your ID (${user?.id}) here if you're the seller`}
-                            </p>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                    Amount
+                                </label>
+                                <input
+                                    type="number"
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                    className="input-field font-mono"
+                                    placeholder="1000.00"
+                                    required
+                                    min="0.01"
+                                    step="0.01"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                    Currency
+                                </label>
+                                <select
+                                    value={currency}
+                                    onChange={(e) => setCurrency(e.target.value)}
+                                    className="input-field"
+                                >
+                                    <option value="USD">USD — US Dollar</option>
+                                    <option value="EUR">EUR — Euro</option>
+                                    <option value="GBP">GBP — British Pound</option>
+                                    <option value="JPY">JPY — Japanese Yen</option>
+                                    <option value="CNY">CNY — Chinese Yuan</option>
+                                    <option value="INR">INR — Indian Rupee</option>
+                                </select>
+                            </div>
                         </div>
 
-                        {/* Amount */}
-                        <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Trade Amount *
-                            </label>
-                            <input
-                                type="number"
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
-                                className="modern-input"
-                                placeholder="Enter amount (e.g., 1000.00)"
-                                required
-                                min="0.01"
-                                step="0.01"
-                            />
-                        </div>
-
-                        {/* Currency */}
-                        <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Currency *
-                            </label>
-                            <select
-                                value={currency}
-                                onChange={(e) => setCurrency(e.target.value)}
-                                className="modern-input"
-                            >
-                                <option value="USD">USD - US Dollar</option>
-                                <option value="EUR">EUR - Euro</option>
-                                <option value="GBP">GBP - British Pound</option>
-                                <option value="JPY">JPY - Japanese Yen</option>
-                                <option value="CNY">CNY - Chinese Yuan</option>
-                                <option value="INR">INR - Indian Rupee</option>
-                            </select>
-                        </div>
-
-                        {/* Info Box */}
-                        <div className="p-4 bg-dark-elevated border border-border-dark rounded-xl">
-                            <h4 className="text-sm font-semibold text-white mb-2">Trade Details</h4>
-                            <ul className="text-sm text-secondary space-y-1">
-                                <li>✓ Trade will start in PENDING status</li>
-                                <li>✓ Blockchain ledger entry will be created automatically</li>
-                                {user?.role !== 'admin' && (
-                                    <li>✓ You must be either the buyer (#{buyerId || '___'}) or seller (#{sellerId || '___'})</li>
-                                )}
-                                <li>✓ Status can be updated after creation</li>
+                        <div className="p-4 bg-[#0f0f10] border border-[rgba(237,237,237,0.08)] rounded-[8px]">
+                            <h4 className="text-[13px] font-medium text-[#ededed] mb-2">Ledger behavior</h4>
+                            <ul className="text-[13px] text-[#a1a1a6] space-y-1.5">
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>Trade is initialized in Pending status</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>Ledger entry is recorded automatically</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check size={14} strokeWidth={1.5} className="text-[#4cc38a] shrink-0" />
+                                    <span>Parties and amount cannot be altered after creation</span>
+                                </li>
                             </ul>
                         </div>
 
-                        {/* Submit Buttons */}
-                        <div className="flex gap-4">
+                        <div className="flex gap-3 pt-2">
                             <button
                                 type="button"
                                 onClick={() => navigate('/trades')}
-                                className="btn-dark flex-1"
+                                className="btn-secondary flex-1"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="btn-lime flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="btn-primary flex-1"
                             >
                                 {loading ? (
                                     <span className="flex items-center justify-center gap-2">
-                                        <div className="spinner w-5 h-5 border-dark" />
-                                        Creating...
+                                        <span className="spinner w-4 h-4 border-[#0f0f10]/30 border-t-[#0f0f10]" />
+                                        <span>Creating</span>
                                     </span>
                                 ) : (
-                                    '➕ Create Trade'
+                                    <span>Create trade</span>
                                 )}
                             </button>
                         </div>
                     </form>
-                </div>
-
-                {/* Help Section */}
-                <div className="mt-8 modern-card">
-                    <h3 className="text-lg font-bold text-white mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                        Need Help?
-                    </h3>
-                    <div className="space-y-2 text-sm text-secondary">
-                        <p><strong className="text-white">Q: What IDs should I use?</strong></p>
-                        <p>A: Your User ID is <strong className="text-lime">#{user?.id}</strong>.
-                            {user?.role !== 'admin' && ' You MUST use this as either Buyer ID or Seller ID.'}
-                            {' '}Contact your trading partner for their User ID.</p>
-
-                        <p className="mt-4"><strong className="text-white">Q: Why am I getting "forbidden" errors?</strong></p>
-                        <p>A: {user?.role === 'admin'
-                            ? 'As admin, you can create any trade. Ensure buyer and seller are Corporate or Bank users.'
-                            : `You must be either the buyer or seller. Use your ID (${user?.id}) in one of the fields.`}
-                        </p>
-
-                        <p className="mt-4"><strong className="text-white">Q: Can I modify a trade after creation?</strong></p>
-                        <p>A: You can update the trade status but not the parties or amount</p>
-                    </div>
                 </div>
             </div>
         </div>

@@ -1,6 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { BrandMark } from './components/BrandMark';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -11,13 +12,13 @@ import DocumentDetailsPage from './pages/DocumentDetailsPage';
 import TradesListPage from './pages/TradesListPage';
 import CreateTradePage from './pages/CreateTradePage';
 import TradeDetailsPage from './pages/TradeDetailsPage';
+import AdminPanelPage from './pages/AdminPanelPage';
 
 function Navbar() {
     const { user, logout } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
 
-    // Don't show navbar on landing page, login, or register pages
     if (!user || location.pathname === '/' || location.pathname === '/login' || location.pathname === '/register') {
         return null;
     }
@@ -27,60 +28,68 @@ function Navbar() {
         navigate('/');
     };
 
+    const roleLabel = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+
     return (
-        <nav className="navbar-modern">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between h-16">
-                    <div className="flex items-center">
-                        <a href="/" className="flex items-center gap-3 group">
-                            <div className="w-10 h-10 bg-gradient-to-br from-[#BFFF00] to-[#C0FF00] flex items-center justify-center rounded-lg transition-all duration-300 group-hover:scale-110">
-                                <span className="text-lg">⛓️</span>
-                            </div>
-                            <span className="text-xl font-bold text-white" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                                TradeFin
-                            </span>
-                        </a>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <a
-                            href="/dashboard"
-                            className={`nav-link ${location.pathname === '/dashboard' ? 'active' : ''}`}
-                        >
-                            Dashboard
-                        </a>
-                        <a
-                            href="/documents"
-                            className={`nav-link ${location.pathname === '/documents' || location.pathname.startsWith('/documents/') ? 'active' : ''}`}
-                        >
-                            Documents
-                        </a>
-                        <a
-                            href="/trades"
-                            className={`nav-link ${location.pathname === '/trades' || location.pathname.startsWith('/trades/') ? 'active' : ''}`}
-                        >
-                            Trades
-                        </a>
-                        {user.role !== 'auditor' && (
-                            <a
-                                href="/upload"
-                                className={`nav-link ${location.pathname === '/upload' ? 'active' : ''}`}
+        <nav className="navbar-shell">
+            <div className="max-w-7xl mx-auto px-6">
+                <div className="flex items-center justify-between h-16">
+                    <div className="flex items-center gap-8">
+                        <Link to="/dashboard" className="flex items-center gap-2.5 text-[#ededed] no-underline">
+                            <BrandMark size={28} />
+                            <span className="text-[16px] font-medium tracking-tight">TradeFin</span>
+                        </Link>
+                        <div className="flex items-center gap-1">
+                            <Link
+                                to="/dashboard"
+                                className={`nav-item ${location.pathname === '/dashboard' ? 'active' : ''}`}
                             >
-                                Upload
-                            </a>
-                        )}
-                        <div className="flex items-center gap-3 ml-4 pl-4 border-l border-gray-700">
-                            <div className="text-right">
-                                <div className="text-sm font-medium text-white">{user.name}</div>
-                                <div className="text-xs text-[#BFFF00] font-semibold uppercase">{user.role}</div>
-                            </div>
-                            <button
-                                onClick={handleLogout}
-                                className="btn-outline-lime text-sm"
-                                style={{ padding: '0.5rem 1rem' }}
+                                Dashboard
+                            </Link>
+                            <Link
+                                to="/documents"
+                                className={`nav-item ${location.pathname === '/documents' || location.pathname.startsWith('/documents/') ? 'active' : ''}`}
                             >
-                                Logout
-                            </button>
+                                Documents
+                            </Link>
+                            <Link
+                                to="/trades"
+                                className={`nav-item ${location.pathname === '/trades' || location.pathname.startsWith('/trades/') ? 'active' : ''}`}
+                            >
+                                Trades
+                            </Link>
+                            {user.role !== 'auditor' && (
+                                <Link
+                                    to="/upload"
+                                    className={`nav-item ${location.pathname === '/upload' ? 'active' : ''}`}
+                                >
+                                    Upload
+                                </Link>
+                            )}
+                            {user.role === 'admin' && (
+                                <Link
+                                    to="/admin"
+                                    className={`nav-item ${location.pathname === '/admin' ? 'active' : ''}`}
+                                >
+                                    Admin
+                                </Link>
+                            )}
                         </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        <div className="hidden sm:flex items-center gap-2 text-right">
+                            <span className="text-[13px] font-medium text-[#ededed]">{user.name}</span>
+                            <span className="text-[12px] font-mono text-[#85858b] px-2 py-0.5 rounded bg-[#232325] border border-[rgba(237,237,237,0.08)]">
+                                {roleLabel}
+                            </span>
+                        </div>
+                        <button
+                            onClick={handleLogout}
+                            className="btn-secondary btn-sm"
+                        >
+                            Sign out
+                        </button>
                     </div>
                 </div>
             </div>
@@ -135,7 +144,7 @@ function AppRoutes() {
                     }
                 />
 
-                {/*  Trade routes */}
+                {/* Trade routes */}
                 <Route
                     path="/trades"
                     element={
@@ -159,6 +168,15 @@ function AppRoutes() {
                     element={
                         <ProtectedRoute>
                             <TradeDetailsPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/admin"
+                    element={
+                        <ProtectedRoute>
+                            <AdminPanelPage />
                         </ProtectedRoute>
                     }
                 />

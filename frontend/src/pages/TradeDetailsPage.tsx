@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { ArrowLeft, ArrowRight, FileText, AlertCircle } from 'lucide-react';
+import { apiClient } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 interface Trade {
@@ -20,22 +21,6 @@ interface Document {
     doc_type: string;
     created_at: string;
 }
-
-const statusColors = {
-    pending: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-    in_progress: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-    completed: 'bg-green-500/20 text-green-300 border-green-500/30',
-    paid: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-    disputed: 'bg-red-500/20 text-red-300 border-red-500/30',
-};
-
-const statusIcons = {
-    pending: '⏳',
-    in_progress: '🔄',
-    completed: '✅',
-    paid: '💰',
-    disputed: '⚠️',
-};
 
 const nextStatuses: { [key: string]: string[] } = {
     pending: ['in_progress', 'disputed'],
@@ -65,15 +50,11 @@ export default function TradeDetailsPage() {
     const fetchTradeDetails = async () => {
         try {
             setLoading(true);
-            const token = localStorage.getItem('access_token');
-            const response = await axios.get(`http://localhost:8000/api/v1/trades/${id}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await apiClient.get(`/trades/${id}`);
             setTrade(response.data);
             setError('');
         } catch (err: any) {
             setError(err.response?.data?.detail || 'Failed to load trade details');
-            console.error('Error fetching trade:', err);
         } finally {
             setLoading(false);
         }
@@ -81,13 +62,10 @@ export default function TradeDetailsPage() {
 
     const fetchTradeDocuments = async () => {
         try {
-            const token = localStorage.getItem('access_token');
-            const response = await axios.get(`http://localhost:8000/api/v1/trades/${id}/documents`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await apiClient.get(`/trades/${id}/documents`);
             setDocuments(response.data);
-        } catch (err: any) {
-            console.error('Error fetching documents:', err);
+        } catch {
+            // Leave documents empty if none are linked
         }
     };
 
@@ -96,12 +74,7 @@ export default function TradeDetailsPage() {
 
         try {
             setUpdatingStatus(true);
-            const token = localStorage.getItem('access_token');
-            await axios.put(
-                `http://localhost:8000/api/v1/trades/${id}/status`,
-                { status: selectedStatus },
-                { headers: { Authorization: `Bearer ${token}` } }
-            );
+            await apiClient.put(`/trades/${id}/status`, { status: selectedStatus });
             await fetchTradeDetails();
             setShowStatusUpdate(false);
             setSelectedStatus('');
@@ -129,12 +102,28 @@ export default function TradeDetailsPage() {
         }).format(parseFloat(amount));
     };
 
+    const getStatusClass = (status: string) => {
+        const classes: Record<string, string> = {
+            pending: 'status-pending',
+            in_progress: 'status-in-progress',
+            completed: 'status-completed',
+            paid: 'status-completed',
+            disputed: 'status-disputed',
+        };
+        return classes[status] || '';
+    };
+
+    const formatStatusLabel = (status: string) => {
+        const label = status.replace(/_/g, ' ');
+        return label.charAt(0).toUpperCase() + label.slice(1);
+    };
+
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-cyan-400 mx-auto"></div>
-                    <p className="mt-4 text-slate-300">Loading trade details...</p>
+            <div className="min-h-screen bg-[#141415] flex items-center justify-center">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="spinner" />
+                    <p className="text-[13px] text-[#a1a1a6]">Loading trade details</p>
                 </div>
             </div>
         );
@@ -142,16 +131,15 @@ export default function TradeDetailsPage() {
 
     if (error && !trade) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-                <div className="text-center">
-                    <div className="text-6xl mb-4">❌</div>
-                    <h2 className="text-2xl font-bold text-red-400 mb-2">Error Loading Trade</h2>
-                    <p className="text-slate-400 mb-6">{error}</p>
-                    <button
-                        onClick={() => navigate('/trades')}
-                        className="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all"
-                    >
-                        Back to Trades
+            <div className="min-h-screen bg-[#141415] flex items-center justify-center px-6">
+                <div className="surface-card text-center max-w-md w-full">
+                    <AlertCircle size={24} strokeWidth={1.5} className="text-[#e5484d] mx-auto mb-3" />
+                    <h2 className="text-[18px] font-medium text-[#ededed]">
+                        Trade not found
+                    </h2>
+                    <p className="mt-1 text-[13px] text-[#a1a1a6] mb-6">{error}</p>
+                    <button onClick={() => navigate('/trades')} className="btn-secondary">
+                        Back to trades
                     </button>
                 </div>
             </div>
@@ -160,151 +148,171 @@ export default function TradeDetailsPage() {
 
     if (!trade) return null;
 
-    const canUpdateStatus = user?.role !== 'auditor' && nextStatuses[trade.status]?.length > 0;
+    const allStatuses = ['pending', 'in_progress', 'completed', 'paid', 'disputed'];
+    const availableNextStatuses =
+        user?.role === 'admin'
+            ? allStatuses.filter((s) => s !== trade.status)
+            : nextStatuses[trade.status] || [];
+    const canUpdateStatus = user?.role !== 'auditor' && availableNextStatuses.length > 0;
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-[#141415]">
+            <div className="max-w-6xl mx-auto px-6 py-8">
                 {/* Header */}
-                <div className="mb-8">
+                <div className="pb-6 border-b border-[rgba(237,237,237,0.08)]">
                     <button
                         onClick={() => navigate('/trades')}
-                        className="text-cyan-400 hover:text-cyan-300 mb-4 flex items-center gap-2 transition-colors"
+                        className="inline-flex items-center gap-1.5 text-[13px] text-[#85858b] hover:text-[#ededed] transition-colors duration-150 mb-4"
                     >
-                        ← Back to Trades
+                        <ArrowLeft size={14} strokeWidth={1.5} />
+                        <span>Back to trades</span>
                     </button>
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                            <h1 className="text-[28px] font-medium font-mono text-[#ededed] tabular-nums">
                                 Trade #{trade.id}
                             </h1>
-                            <p className="text-slate-400 mt-2">
+                            <p className="mt-1 text-[13px] font-mono text-[#85858b] tabular-nums">
                                 Created {formatDate(trade.created_at)}
                             </p>
                         </div>
-                        <span className={`px-4 py-2 rounded-xl text-sm font-medium border ${statusColors[trade.status as keyof typeof statusColors]}`}>
-                            {statusIcons[trade.status as keyof typeof statusIcons]} {trade.status.replace('_', ' ').toUpperCase()}
+                        <span className={`status-pill ${getStatusClass(trade.status)}`}>
+                            {formatStatusLabel(trade.status)}
                         </span>
                     </div>
                 </div>
 
                 {error && (
-                    <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300">
+                    <div className="mt-6 p-3 bg-[rgba(229,72,77,0.12)] border border-[rgba(229,72,77,0.25)] rounded-[8px] text-[13px] text-[#e5484d]">
                         {error}
                     </div>
                 )}
 
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="mt-6 grid gap-6 lg:grid-cols-3">
                     {/* Trade Details */}
-                    <div className="bg-slate-800/50 backdrop-blur-lg rounded-2xl border border-slate-700/50 p-6">
-                        <h2 className="text-xl font-semibold text-white mb-6">Trade Details</h2>
+                    <div className="surface-card lg:col-span-2">
+                        <h2 className="text-[16px] font-medium text-[#ededed] mb-4">
+                            Trade details
+                        </h2>
 
-                        <div className="space-y-4">
-                            <div className="flex justify-between items-center py-3 border-b border-slate-700">
-                                <span className="text-slate-400">Amount</span>
-                                <span className="text-2xl font-bold text-white">
+                        <dl className="divide-y divide-[rgba(237,237,237,0.08)] text-[14px]">
+                            <div className="py-3.5 flex justify-between items-center">
+                                <dt className="text-[#a1a1a6]">Amount</dt>
+                                <dd className="text-[20px] font-medium font-mono text-[#ededed] tabular-nums">
                                     {formatAmount(trade.amount, trade.currency)}
-                                </span>
+                                </dd>
                             </div>
-
-                            <div className="flex justify-between items-center py-3 border-b border-slate-700">
-                                <span className="text-slate-400">Buyer ID</span>
-                                <span className="text-cyan-300 font-semibold">{trade.buyer_id}</span>
+                            <div className="py-3.5 flex justify-between items-center">
+                                <dt className="text-[#a1a1a6]">Buyer ID</dt>
+                                <dd className="font-mono text-[#ededed] tabular-nums">#{trade.buyer_id}</dd>
                             </div>
-
-                            <div className="flex justify-between items-center py-3 border-b border-slate-700">
-                                <span className="text-slate-400">Seller ID</span>
-                                <span className="text-cyan-300 font-semibold">{trade.seller_id}</span>
+                            <div className="py-3.5 flex justify-between items-center">
+                                <dt className="text-[#a1a1a6]">Seller ID</dt>
+                                <dd className="font-mono text-[#ededed] tabular-nums">#{trade.seller_id}</dd>
                             </div>
-
-                            <div className="flex justify-between items-center py-3 border-b border-slate-700">
-                                <span className="text-slate-400">Currency</span>
-                                <span className="text-white font-semibold">{trade.currency}</span>
+                            <div className="py-3.5 flex justify-between items-center">
+                                <dt className="text-[#a1a1a6]">Currency</dt>
+                                <dd className="font-mono text-[#ededed]">{trade.currency}</dd>
                             </div>
-
-                            <div className="flex justify-between items-center py-3">
-                                <span className="text-slate-400">Last Updated</span>
-                                <span className="text-slate-300">{formatDate(trade.updated_at)}</span>
+                            <div className="py-3.5 flex justify-between items-center">
+                                <dt className="text-[#a1a1a6]">Last updated</dt>
+                                <dd className="font-mono text-[13px] text-[#a1a1a6] tabular-nums">
+                                    {formatDate(trade.updated_at)}
+                                </dd>
                             </div>
-                        </div>
+                        </dl>
                     </div>
 
                     {/* Status Management */}
-                    {canUpdateStatus && (
-                        <div className="bg-slate-800/50 backdrop-blur-lg rounded-2xl border border-slate-700/50 p-6">
-                            <h2 className="text-xl font-semibold text-white mb-6">Update Status</h2>
+                    <div className="surface-card">
+                        <h2 className="text-[16px] font-medium text-[#ededed] mb-4">
+                            Settlement status
+                        </h2>
 
-                            {!showStatusUpdate ? (
+                        {!canUpdateStatus ? (
+                            <p className="text-[13px] text-[#85858b]">
+                                {user?.role === 'auditor'
+                                    ? 'Auditor accounts have read-only access to trade status.'
+                                    : 'No further status transitions are available for this trade.'}
+                            </p>
+                        ) : !showStatusUpdate ? (
+                            <div>
+                                <p className="text-[13px] text-[#a1a1a6] mb-4">
+                                    Advance or flag this trade on the ledger.
+                                </p>
                                 <button
                                     onClick={() => setShowStatusUpdate(true)}
-                                    className="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all duration-200 shadow-lg shadow-blue-500/30"
+                                    className="w-full btn-primary"
                                 >
-                                    Change Status
+                                    Update status
                                 </button>
-                            ) : (
-                                <div className="space-y-4">
-                                    <select
-                                        value={selectedStatus}
-                                        onChange={(e) => setSelectedStatus(e.target.value)}
-                                        className="w-full px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                                    >
-                                        <option value="">Select new status...</option>
-                                        {nextStatuses[trade.status].map((status) => (
-                                            <option key={status} value={status}>
-                                                {statusIcons[status as keyof typeof statusIcons]} {status.replace('_', ' ').toUpperCase()}
-                                            </option>
-                                        ))}
-                                    </select>
-
-                                    <div className="flex gap-3">
-                                        <button
-                                            onClick={() => {
-                                                setShowStatusUpdate(false);
-                                                setSelectedStatus('');
-                                            }}
-                                            className="flex-1 px-4 py-2 bg-slate-700 text-white rounded-xl hover:bg-slate-600 transition-all"
-                                        >
-                                            Cancel
-                                        </button>
-                                        <button
-                                            onClick={handleStatusUpdate}
-                                            disabled={!selectedStatus || updatingStatus}
-                                            className="flex-1 px-4 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            {updatingStatus ? 'Updating...' : 'Update'}
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {/* Linked Documents */}
-                    <div className="bg-slate-800/50 backdrop-blur-lg rounded-2xl border border-slate-700/50 p-6 lg:col-span-2">
-                        <h2 className="text-xl font-semibold text-white mb-6">Linked Documents</h2>
-
-                        {documents.length === 0 ? (
-                            <div className="text-center py-8">
-                                <div className="text-4xl mb-2">📄</div>
-                                <p className="text-slate-400">No documents linked to this trade yet</p>
                             </div>
                         ) : (
-                            <div className="grid gap-4 md:grid-cols-2">
+                            <div className="space-y-4">
+                                <select
+                                    value={selectedStatus}
+                                    onChange={(e) => setSelectedStatus(e.target.value)}
+                                    className="input-field"
+                                >
+                                    <option value="">Select new status</option>
+                                    {availableNextStatuses.map((status) => (
+                                        <option key={status} value={status}>
+                                            {formatStatusLabel(status)}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                <div className="flex gap-3">
+                                    <button
+                                        onClick={() => {
+                                            setShowStatusUpdate(false);
+                                            setSelectedStatus('');
+                                        }}
+                                        className="btn-secondary flex-1"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleStatusUpdate}
+                                        disabled={!selectedStatus || updatingStatus}
+                                        className="btn-primary flex-1"
+                                    >
+                                        {updatingStatus ? 'Updating' : 'Confirm'}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Linked Documents */}
+                    <div className="surface-card lg:col-span-3">
+                        <h2 className="text-[16px] font-medium text-[#ededed] mb-4">
+                            Linked documents
+                        </h2>
+
+                        {documents.length === 0 ? (
+                            <div className="text-center py-8 border border-[rgba(237,237,237,0.08)] rounded-[8px] bg-[#0f0f10]">
+                                <FileText size={20} strokeWidth={1.5} className="text-[#85858b] mx-auto mb-2" />
+                                <p className="text-[13px] text-[#a1a1a6]">No documents linked to this trade</p>
+                            </div>
+                        ) : (
+                            <div className="grid gap-3 md:grid-cols-2">
                                 {documents.map((doc) => (
                                     <div
                                         key={doc.id}
                                         onClick={() => navigate(`/documents/${doc.id}`)}
-                                        className="p-4 bg-slate-700/30 border border-slate-600/50 rounded-xl hover:border-cyan-500/50 transition-all cursor-pointer group"
+                                        className="p-4 bg-[#0f0f10] border border-[rgba(237,237,237,0.08)] rounded-[8px] hover:border-[rgba(237,237,237,0.16)] transition-colors duration-150 cursor-pointer group flex items-center justify-between"
                                     >
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <FileText size={16} strokeWidth={1.5} className="text-[#85858b]" />
                                             <div>
-                                                <p className="font-semibold text-white group-hover:text-cyan-300 transition-colors">
+                                                <p className="text-[14px] font-medium font-mono text-[#ededed] group-hover:text-[#f59e0b] transition-colors duration-150">
                                                     {doc.doc_number}
                                                 </p>
-                                                <p className="text-sm text-slate-400">{doc.doc_type}</p>
+                                                <p className="text-[12px] text-[#85858b]">{doc.doc_type}</p>
                                             </div>
-                                            <span className="text-slate-400 group-hover:text-cyan-400 transition-colors">→</span>
                                         </div>
+                                        <ArrowRight size={14} strokeWidth={1.5} className="text-[#85858b] group-hover:text-[#ededed] transition-colors duration-150" />
                                     </div>
                                 ))}
                             </div>

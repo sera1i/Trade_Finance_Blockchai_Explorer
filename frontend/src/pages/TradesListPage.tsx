@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { Plus, ArrowRight, ArrowLeftRight } from 'lucide-react';
+import { apiClient } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 interface Trade {
@@ -28,15 +29,11 @@ export default function TradesListPage() {
     const fetchTrades = async () => {
         try {
             setLoading(true);
-            const token = localStorage.getItem('access_token');
-            const response = await axios.get('http://localhost:8000/api/v1/trades', {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const response = await apiClient.get('/trades');
             setTrades(response.data);
             setError('');
         } catch (err: any) {
             setError(err.response?.data?.detail || 'Failed to load trades');
-            console.error('Error fetching trades:', err);
         } finally {
             setLoading(false);
         }
@@ -47,8 +44,6 @@ export default function TradesListPage() {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
         });
     };
 
@@ -65,129 +60,123 @@ export default function TradesListPage() {
             'in_progress': 'status-in-progress',
             'completed': 'status-completed',
             'paid': 'status-completed',
-            'disputed': 'status-disputed'
+            'disputed': 'status-disputed',
         };
-        return classes[status] || 'badge-outline';
+        return classes[status] || '';
     };
 
-    const getStatusIcon = (status: string) => {
-        const icons: Record<string, string> = {
-            'pending': '⏳',
-            'in_progress': '🔄',
-            'completed': '✅',
-            'paid': '💰',
-            'disputed': '⚠️'
-        };
-        return icons[status] || '📊';
+    const formatStatusLabel = (status: string) => {
+        const label = status.replace(/_/g, ' ');
+        return label.charAt(0).toUpperCase() + label.slice(1);
     };
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-dark flex items-center justify-center">
-                <div className="text-center">
-                    <div className="spinner mx-auto mb-4" />
-                    <p className="text-secondary">Loading trades...</p>
+            <div className="min-h-screen bg-[#141415] flex items-center justify-center">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="spinner" />
+                    <p className="text-[13px] text-[#a1a1a6]">Loading trades</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-dark">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-[#141415]">
+            <div className="max-w-7xl mx-auto px-6 py-8">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-6 border-b border-[rgba(237,237,237,0.08)]">
                     <div>
-                        <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                            Trade Transactions
+                        <h1 className="text-[28px] font-medium text-[#ededed]">
+                            Trade transactions
                         </h1>
-                        <p className="text-secondary">
-                            {trades.length} trade{trades.length !== 1 ? 's' : ''} in total
+                        <p className="mt-1 text-[13px] font-mono text-[#85858b] tabular-nums">
+                            {trades.length} trade{trades.length !== 1 ? 's' : ''}
                         </p>
                     </div>
                     {user?.role !== 'auditor' && (
                         <button
                             onClick={() => navigate('/trades/create')}
-                            className="btn-lime"
+                            className="btn-primary"
                         >
-                            ➕ Create New Trade
+                            <Plus size={16} strokeWidth={1.5} />
+                            <span>Create trade</span>
                         </button>
                     )}
                 </div>
 
                 {/* Error Message */}
                 {error && (
-                    <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300">
+                    <div className="mt-6 p-3 bg-[rgba(229,72,77,0.12)] border border-[rgba(229,72,77,0.25)] rounded-[8px] text-[13px] text-[#e5484d]">
                         {error}
                     </div>
                 )}
 
                 {/* Trades List */}
                 {trades.length === 0 ? (
-                    <div className="modern-card text-center py-12">
-                        <div className="text-6xl mb-4">💱</div>
-                        <h3 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                            No Trades Yet
-                        </h3>
-                        <p className="text-secondary mb-6">
-                            Create your first trade transaction to get started
+                    <div className="mt-6 surface-card text-center py-12">
+                        <ArrowLeftRight size={24} strokeWidth={1.5} className="text-[#85858b] mx-auto mb-3" />
+                        <h2 className="text-[16px] font-medium text-[#ededed]">
+                            No trades yet
+                        </h2>
+                        <p className="mt-1 text-[13px] text-[#a1a1a6] mb-6">
+                            Create a trade transaction to start tracking settlement
                         </p>
                         {user?.role !== 'auditor' && (
                             <button
                                 onClick={() => navigate('/trades/create')}
-                                className="btn-lime inline-block"
+                                className="btn-primary"
                             >
-                                Create Trade
+                                Create trade
                             </button>
                         )}
                     </div>
                 ) : (
-                    <div className="space-y-4">
+                    <div className="mt-6 space-y-3">
                         {trades.map((trade) => (
                             <div
                                 key={trade.id}
                                 onClick={() => navigate(`/trades/${trade.id}`)}
-                                className="modern-card cursor-pointer group"
+                                className="surface-card-interactive cursor-pointer group"
                             >
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                    {/* Left: Trade Info */}
                                     <div className="flex-1">
-                                        <div className="flex items-center gap-3 mb-2">
-                                            <h3 className="text-xl font-bold text-white group-hover:text-lime transition-colors" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                        <div className="flex items-center gap-3 mb-3">
+                                            <h3 className="text-[16px] font-medium font-mono text-[#ededed] group-hover:text-[#f59e0b] transition-colors duration-150 tabular-nums">
                                                 Trade #{trade.id}
                                             </h3>
-                                            <span className={`status-badge ${getStatusClass(trade.status)}`}>
-                                                {getStatusIcon(trade.status)} {trade.status.replace('_', ' ').toUpperCase()}
+                                            <span className={`status-pill ${getStatusClass(trade.status)}`}>
+                                                {formatStatusLabel(trade.status)}
                                             </span>
                                         </div>
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-[13px]">
                                             <div>
-                                                <span className="text-muted">Buyer ID</span>
-                                                <p className="text-white font-semibold">{trade.buyer_id}</p>
+                                                <span className="text-[12px] text-[#85858b]">Buyer ID</span>
+                                                <p className="mt-0.5 font-mono text-[#ededed] tabular-nums">#{trade.buyer_id}</p>
                                             </div>
                                             <div>
-                                                <span className="text-muted">Seller ID</span>
-                                                <p className="text-white font-semibold">{trade.seller_id}</p>
+                                                <span className="text-[12px] text-[#85858b]">Seller ID</span>
+                                                <p className="mt-0.5 font-mono text-[#ededed] tabular-nums">#{trade.seller_id}</p>
                                             </div>
                                             <div>
-                                                <span className="text-muted">Currency</span>
-                                                <p className="text-white font-semibold">{trade.currency}</p>
+                                                <span className="text-[12px] text-[#85858b]">Currency</span>
+                                                <p className="mt-0.5 font-mono text-[#ededed]">{trade.currency}</p>
                                             </div>
                                             <div>
-                                                <span className="text-muted">Created</span>
-                                                <p className="text-white font-semibold">{formatDate(trade.created_at)}</p>
+                                                <span className="text-[12px] text-[#85858b]">Created</span>
+                                                <p className="mt-0.5 font-mono text-[#ededed] tabular-nums">{formatDate(trade.created_at)}</p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Right: Amount */}
-                                    <div className="text-right">
-                                        <p className="text-3xl font-bold text-lime" style={{ fontFamily: 'Poppins, sans-serif' }}>
+                                    <div className="flex items-center justify-between md:flex-col md:items-end gap-2">
+                                        <p className="text-[20px] font-medium font-mono text-[#ededed] tabular-nums">
                                             {formatAmount(trade.amount, trade.currency)}
                                         </p>
-                                        <p className="text-sm text-secondary mt-1">
-                                            View Details →
-                                        </p>
+                                        <span className="inline-flex items-center gap-1 text-[12px] text-[#85858b] group-hover:text-[#ededed] transition-colors duration-150">
+                                            <span>Details</span>
+                                            <ArrowRight size={13} strokeWidth={1.5} />
+                                        </span>
                                     </div>
                                 </div>
                             </div>

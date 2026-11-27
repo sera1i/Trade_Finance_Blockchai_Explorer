@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.api import auth, documents, ledger, trades
+from app.api import auth, documents, ledger, trades, admin
 
 # Create FastAPI application
 app = FastAPI(
@@ -25,6 +25,7 @@ app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(documents.router, prefix=settings.API_V1_PREFIX)
 app.include_router(ledger.router, prefix=settings.API_V1_PREFIX)
 app.include_router(trades.router, prefix=settings.API_V1_PREFIX)
+app.include_router(admin.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/")

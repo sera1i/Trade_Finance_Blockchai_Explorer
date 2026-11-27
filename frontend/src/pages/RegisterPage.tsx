@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { ArrowLeft } from 'lucide-react';
+import { apiClient } from '../services/api';
+import { BrandMark } from '../components/BrandMark';
 
 export default function RegisterPage() {
     const [formData, setFormData] = useState({
@@ -19,7 +21,7 @@ export default function RegisterPage() {
         setLoading(true);
 
         try {
-            await axios.post('http://localhost:8000/api/v1/auth/register', formData);
+            await apiClient.post('/auth/register', formData);
             navigate('/login');
         } catch (err: any) {
             setError(err.response?.data?.detail || 'Registration failed. Please try again.');
@@ -29,128 +31,124 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="min-h-screen bg-dark flex items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-[#141415] flex items-center justify-center px-6 py-12">
             <div className="max-w-md w-full">
-                {/* Logo */}
-                <div className="text-center mb-8">
-                    <div className="flex justify-center mb-4">
-                        <div className="w-16 h-16 bg-gradient-to-br from-[#BFFF00] to-[#C0FF00] rounded-2xl flex items-center justify-center">
-                            <span className="text-3xl">⛓️</span>
-                        </div>
-                    </div>
-                    <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-                        Create Account
+                {/* Header */}
+                <div className="mb-8">
+                    <Link to="/" className="inline-flex items-center gap-2.5 text-[#ededed] no-underline mb-6">
+                        <BrandMark size={28} />
+                        <span className="text-[16px] font-medium">TradeFin</span>
+                    </Link>
+                    <h1 className="text-[28px] font-medium text-[#ededed]">
+                        Create account
                     </h1>
-                    <p className="text-secondary">
-                        Join the blockchain trade finance platform
+                    <p className="mt-1 text-[14px] text-[#a1a1a6]">
+                        Register a corporate or bank participant account
                     </p>
                 </div>
 
                 {/* Form Card */}
-                <div className="modern-card">
+                <div className="surface-card">
                     {error && (
-                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-red-300">
+                        <div className="mb-6 p-3 bg-[rgba(229,72,77,0.12)] border border-[rgba(229,72,77,0.25)] rounded-[8px] text-[13px] text-[#e5484d]">
                             {error}
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        {/* Name */}
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Full Name
+                            <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                Full name
                             </label>
                             <input
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="modern-input"
-                                placeholder="John Doe"
+                                className="input-field"
+                                placeholder="Elena Rostova"
                                 required
                             />
                         </div>
 
-                        {/* Email */}
                         <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Email Address
+                            <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                Email address
                             </label>
                             <input
                                 type="email"
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="modern-input"
-                                placeholder="your@email.com"
+                                className="input-field"
+                                placeholder="name@company.com"
                                 required
                             />
                         </div>
 
-                        {/* Password */}
                         <div>
-                            <label className="block text-sm font-medium text-white mb-2">
+                            <label className="block text-[13px] font-medium text-[#ededed] mb-2">
                                 Password
                             </label>
                             <input
                                 type="password"
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                className="modern-input"
-                                placeholder="••••••••"
+                                className="input-field"
+                                placeholder="Minimum 8 characters"
                                 required
                                 minLength={8}
                             />
                         </div>
 
-                        {/* Role */}
                         <div>
-                            <label className="block text-sm font-medium text-white mb-2">
-                                Account Type
+                            <label className="block text-[13px] font-medium text-[#ededed] mb-2">
+                                Account role
                             </label>
                             <select
                                 value={formData.role}
                                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                                className="modern-input"
+                                className="input-field"
                             >
                                 <option value="corporate">Corporate</option>
                                 <option value="bank">Bank</option>
                             </select>
-                            <p className="mt-2 text-xs text-muted">
-                                Note: Admin and Auditor accounts must be created by an administrator
+                            <p className="mt-2 text-[12px] text-[#85858b]">
+                                Admin and Auditor accounts are provisioned by an administrator
                             </p>
                         </div>
 
-                        {/* Submit Button */}
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full btn-lime text-lg py-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full btn-primary btn-lg"
                         >
                             {loading ? (
                                 <span className="flex items-center justify-center gap-2">
-                                    <div className="spinner w-5 h-5" />
-                                    Creating account...
+                                    <span className="spinner w-4 h-4 border-[#0f0f10]/30 border-t-[#0f0f10]" />
+                                    <span>Creating account</span>
                                 </span>
                             ) : (
-                                'Create Account'
+                                'Create account'
                             )}
                         </button>
                     </form>
 
-                    {/* Login Link */}
-                    <div className="mt-6 text-center">
-                        <p className="text-secondary">
+                    <div className="mt-6 pt-5 border-t border-[rgba(237,237,237,0.08)] text-center">
+                        <p className="text-[13px] text-[#a1a1a6]">
                             Already have an account?{' '}
-                            <Link to="/login" className="text-lime hover:underline font-semibold">
-                                Sign In
+                            <Link to="/login" className="text-[#f59e0b] hover:underline font-medium">
+                                Sign in
                             </Link>
                         </p>
                     </div>
                 </div>
 
-                {/* Back to Home */}
-                <div className="mt-6 text-center">
-                    <Link to="/" className="text-secondary hover:text-lime transition-colors">
-                        ← Back to Home
+                <div className="mt-6">
+                    <Link
+                        to="/"
+                        className="inline-flex items-center gap-1.5 text-[13px] text-[#85858b] hover:text-[#ededed] transition-colors duration-150"
+                    >
+                        <ArrowLeft size={14} strokeWidth={1.5} />
+                        <span>Back to home</span>
                     </Link>
                 </div>
             </div>
